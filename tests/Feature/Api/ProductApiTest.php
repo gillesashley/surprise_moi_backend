@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class ProductApiTest extends TestCase
@@ -37,6 +38,21 @@ class ProductApiTest extends TestCase
                     ],
                 ],
             ]);
+    }
+
+    public function test_category_list_caches_a_plain_array(): void
+    {
+        $category = Category::factory()->create(['name' => 'Gift Boxes']);
+
+        $this->getJson('/api/v1/categories')->assertOk();
+
+        $cached = Cache::get('categories:list:all');
+        $this->assertIsArray($cached);
+        $this->assertSame($category->id, $cached[0]['id']);
+
+        $this->getJson('/api/v1/categories')
+            ->assertOk()
+            ->assertJsonPath('data.categories.0.id', $category->id);
     }
 
     public function test_can_get_all_products(): void

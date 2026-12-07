@@ -6,25 +6,27 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\SpecialOfferResource;
 use App\Models\SpecialOffer;
 use App\Services\CacheService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
 
 class PublicSpecialOfferController extends Controller
 {
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request): JsonResponse
     {
-        $page = $request->input('page', 1);
+        $page = max(1, (int) $request->input('page', 1));
         $cacheKey = "special_offers:page:{$page}";
 
-        $offers = Cache::remember($cacheKey, CacheService::TTL_SPECIAL_OFFERS, function () {
-            return SpecialOffer::query()
+        $payload = Cache::remember($cacheKey, CacheService::TTL_SPECIAL_OFFERS, function () use ($page) {
+            $offers = SpecialOffer::query()
                 ->current()
                 ->with(['product.shop', 'product.images'])
                 ->latest()
-                ->paginate(15);
+                ->paginate(15, ['*'], 'page', $page);
+
+            return SpecialOfferResource::collection($offers)->response()->getData(true);
         });
 
-        return SpecialOfferResource::collection($offers);
+        return response()->json($payload, 200, [], JSON_PRESERVE_ZERO_FRACTION);
     }
 }

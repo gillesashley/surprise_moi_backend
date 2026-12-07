@@ -7,6 +7,7 @@ use App\Models\Shop;
 use App\Models\SpecialOffer;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class PublicSpecialOfferTest extends TestCase
@@ -127,5 +128,24 @@ class PublicSpecialOfferTest extends TestCase
             ->assertJsonPath('meta.current_page', 1)
             ->assertJsonPath('meta.last_page', 2)
             ->assertJsonPath('meta.total', 20);
+    }
+
+    public function test_special_offer_list_caches_a_plain_array(): void
+    {
+        $product = Product::factory()->create([
+            'shop_id' => $this->shop->id,
+            'vendor_id' => $this->vendor->id,
+        ]);
+        $offer = SpecialOffer::factory()->create(['product_id' => $product->id]);
+
+        $this->getJson('/api/v1/special-offers')->assertOk();
+
+        $cached = Cache::get('special_offers:page:1');
+        $this->assertIsArray($cached);
+        $this->assertSame($offer->id, $cached['data'][0]['id']);
+
+        $this->getJson('/api/v1/special-offers')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $offer->id);
     }
 }
