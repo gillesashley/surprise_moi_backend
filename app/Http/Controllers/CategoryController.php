@@ -23,8 +23,8 @@ class CategoryController extends Controller
 
         return Inertia::render('categories/index', [
             'categories' => $categories,
-            'canCreate' => Auth::user()->isAdmin(),
-            'canDelete' => Auth::user()->isAdmin(),
+            'canCreate' => Auth::user()->hasPermission('content.manage'),
+            'canDelete' => Auth::user()->hasPermission('content.manage'),
         ]);
     }
 
@@ -33,7 +33,7 @@ class CategoryController extends Controller
      */
     public function create()
     {
-        if (! Auth::user()->isAdmin()) {
+        if (! Auth::user()->hasPermission('content.manage')) {
             return back()->with('error', 'Only admins can create categories.');
         }
 
@@ -45,7 +45,7 @@ class CategoryController extends Controller
      */
     public function store(Request $request)
     {
-        if (! Auth::user()->isAdmin()) {
+        if (! Auth::user()->hasPermission('content.manage')) {
             return back()->with('error', 'Only admins can create categories.');
         }
 
@@ -148,7 +148,7 @@ class CategoryController extends Controller
      */
     public function destroy(Category $category)
     {
-        if (! Auth::user()->isAdmin()) {
+        if (! Auth::user()->hasPermission('content.manage')) {
             return back()->with('error', 'Only admins can delete categories.');
         }
 

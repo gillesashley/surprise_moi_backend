@@ -24,8 +24,8 @@ class BespokeServiceController extends Controller
 
         return Inertia::render('bespoke-services/index', [
             'bespokeServices' => $bespokeServices,
-            'canCreate' => Auth::user()->isAdmin(),
-            'canDelete' => Auth::user()->isAdmin(),
+            'canCreate' => Auth::user()->hasPermission('content.manage'),
+            'canDelete' => Auth::user()->hasPermission('content.manage'),
         ]);
     }
 
@@ -34,7 +34,7 @@ class BespokeServiceController extends Controller
      */
     public function create()
     {
-        if (! Auth::user()->isAdmin()) {
+        if (! Auth::user()->hasPermission('content.manage')) {
             return back()->with('error', 'Only admins can create bespoke services.');
         }
 
@@ -46,7 +46,7 @@ class BespokeServiceController extends Controller
      */
     public function store(Request $request)
     {
-        if (! Auth::user()->isAdmin()) {
+        if (! Auth::user()->hasPermission('content.manage')) {
             return back()->with('error', 'Only admins can create bespoke services.');
         }
 
@@ -122,7 +122,7 @@ class BespokeServiceController extends Controller
      */
     public function destroy(BespokeService $bespokeService)
     {
-        if (! Auth::user()->isAdmin()) {
+        if (! Auth::user()->hasPermission('content.manage')) {
             return back()->with('error', 'Only admins can delete bespoke services.');
         }
 

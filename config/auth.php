@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Rider;
+use App\Models\User;
+
 return [
 
     /*
@@ -67,12 +70,12 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', App\Models\User::class),
+            'model' => env('AUTH_MODEL', User::class),
         ],
 
         'riders' => [
             'driver' => 'eloquent',
-            'model' => App\Models\Rider::class,
+            'model' => Rider::class,
         ],
 
         // 'users' => [
@@ -128,20 +131,5 @@ return [
     */
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
-
-    /*
-    |--------------------------------------------------------------------------
-    | User Management Access
-    |--------------------------------------------------------------------------
-    |
-    | The access code required to enter the user management section and the
-    | inactivity timeout (in seconds) before re-entry is required.
-    | The session refreshes on each active request, so this is an idle timeout.
-    |
-    */
-
-    'user_management_access_code' => env('USER_MANAGEMENT_ACCESS_CODE'),
-
-    'user_management_timeout' => env('USER_MANAGEMENT_TIMEOUT', 300),
 
 ];

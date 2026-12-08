@@ -17,7 +17,6 @@ class VendorApplicationDeletionTest extends TestCase
     {
         parent::setUp();
         $this->withoutMiddleware(ValidateCsrfToken::class);
-        $this->withSession(['user_management.verified_at' => time()]);
     }
 
     public function test_deleting_user_force_deletes_their_vendor_applications(): void
@@ -140,7 +139,7 @@ class VendorApplicationDeletionTest extends TestCase
                 'confirmation' => 'DELETE',
             ]);
 
-        $response->assertRedirect();
+        $response->assertForbidden();
 
         // Application should still exist
         $this->assertDatabaseHas('vendor_applications', ['id' => $application->id]);

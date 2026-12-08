@@ -12,7 +12,7 @@ class ReferralCodePolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->isInfluencer() || $user->isAdmin() || $user->isSuperAdmin();
+        return $user->isInfluencer() || $user->hasPermission('referral_codes.view');
     }
 
     /**
@@ -21,8 +21,7 @@ class ReferralCodePolicy
     public function view(User $user, ReferralCode $referralCode): bool
     {
         return $user->id === $referralCode->influencer_id
-            || $user->isAdmin()
-            || $user->isSuperAdmin();
+            || $user->hasPermission('referral_codes.view');
     }
 
     /**
@@ -30,7 +29,7 @@ class ReferralCodePolicy
      */
     public function create(User $user): bool
     {
-        return $user->isInfluencer() || $user->isAdmin() || $user->isSuperAdmin();
+        return $user->isInfluencer() || $user->hasPermission('referral_codes.manage');
     }
 
     /**
@@ -39,8 +38,7 @@ class ReferralCodePolicy
     public function update(User $user, ReferralCode $referralCode): bool
     {
         return $user->id === $referralCode->influencer_id
-            || $user->isAdmin()
-            || $user->isSuperAdmin();
+            || $user->hasPermission('referral_codes.manage');
     }
 
     /**
@@ -49,8 +47,7 @@ class ReferralCodePolicy
     public function delete(User $user, ReferralCode $referralCode): bool
     {
         return $user->id === $referralCode->influencer_id
-            || $user->isAdmin()
-            || $user->isSuperAdmin();
+            || $user->hasPermission('referral_codes.manage');
     }
 
     /**
@@ -66,6 +63,6 @@ class ReferralCodePolicy
      */
     public function forceDelete(User $user, ReferralCode $referralCode): bool
     {
-        return $user->isAdmin() || $user->isSuperAdmin();
+        return $user->hasPermission('referral_codes.manage');
     }
 }

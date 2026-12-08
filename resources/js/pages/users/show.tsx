@@ -17,7 +17,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { useInactivityLock } from '@/hooks/use-inactivity-lock';
 import AppLayout from '@/layouts/app-layout';
 import {
     edit as userEdit,
@@ -192,7 +191,6 @@ const breadcrumbs = (user: User): BreadcrumbItem[] => [
 ];
 
 export default function UserShow({ user, canDelete }: Props) {
-    useInactivityLock();
     const [showRejectDialog, setShowRejectDialog] = useState(false);
     const [showDeleteDialog, setShowDeleteDialog] = useState(false);
     const [deleteConfirmation, setDeleteConfirmation] = useState('');

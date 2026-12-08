@@ -9,10 +9,9 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
 
 /**
  * Admin channel for vendor application notifications.
- * Only admin users can access.
  */
 Broadcast::channel('admin', function ($user) {
-    return $user->role === 'admin';
+    return $user->hasPermission('notifications.view');
 });
 
 /**

@@ -2,13 +2,21 @@
 
 use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AddressController;
+use App\Http\Controllers\Api\V1\Admin\AdminCategoryController;
+use App\Http\Controllers\Api\V1\Admin\AdminInterestController;
+use App\Http\Controllers\Api\V1\Admin\AdminPersonalityTraitController;
+use App\Http\Controllers\Api\V1\Admin\AdminTierUpgradeController;
+use App\Http\Controllers\Api\V1\Admin\AdminVendorBalanceController;
 use App\Http\Controllers\Api\V1\Admin\JobMonitorController;
+use App\Http\Controllers\Api\V1\AdminPayoutController;
 use App\Http\Controllers\Api\V1\AdvertisementController;
 use App\Http\Controllers\Api\V1\AiChatController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CartController;
+use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\ChatController;
 use App\Http\Controllers\Api\V1\CouponController;
+use App\Http\Controllers\Api\V1\DeliveryConfirmationController;
 use App\Http\Controllers\Api\V1\DeviceTokenController;
 use App\Http\Controllers\Api\V1\EmployeeDashboardController;
 use App\Http\Controllers\Api\V1\FieldAgentDashboardController;
@@ -16,23 +24,38 @@ use App\Http\Controllers\Api\V1\FilterController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\InfluencerDashboardController;
 use App\Http\Controllers\Api\V1\LocationController;
+use App\Http\Controllers\Api\V1\MyReferralController;
+use App\Http\Controllers\Api\V1\MyReferralPayoutController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PartnerProfileController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PayoutRequestController;
+use App\Http\Controllers\Api\V1\PlatformCommissionController;
+use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\PublicSpecialOfferController;
 use App\Http\Controllers\Api\V1\ReferralCodeController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ReviewController;
 use App\Http\Controllers\Api\V1\ReviewHelpfulController;
 use App\Http\Controllers\Api\V1\ReviewReplyController;
+use App\Http\Controllers\Api\V1\ServiceController;
+use App\Http\Controllers\Api\V1\ShopController;
 use App\Http\Controllers\Api\V1\TargetController;
+use App\Http\Controllers\Api\V1\TierUpgradeController;
+use App\Http\Controllers\Api\V1\UserPayoutDetailsController;
 use App\Http\Controllers\Api\V1\VendorAnalyticsController;
+use App\Http\Controllers\Api\V1\VendorBalanceController;
+use App\Http\Controllers\Api\V1\VendorController;
+use App\Http\Controllers\Api\V1\VendorFieldVerificationController;
 use App\Http\Controllers\Api\V1\VendorOnboardingPaymentController;
+use App\Http\Controllers\Api\V1\VendorPayoutController;
+use App\Http\Controllers\Api\V1\VendorPayoutDetailController;
 use App\Http\Controllers\Api\V1\VendorRegistrationController;
 use App\Http\Controllers\Api\V1\VendorReviewController;
 use App\Http\Controllers\Api\V1\VendorRiderController;
+use App\Http\Controllers\Api\V1\VendorSpecialOfferController;
 use App\Http\Controllers\Api\V1\VendorWawVideoController;
 use App\Http\Controllers\Api\V1\WawVideoController;
 use App\Http\Controllers\Api\V1\WishlistController;
@@ -114,7 +137,7 @@ Route::prefix('v1')->group(function () {
         });
 
         // Products & Services routes (public and authenticated)
-        Route::get('/categories', [\App\Http\Controllers\Api\V1\CategoryController::class, 'index']);
+        Route::get('/categories', [CategoryController::class, 'index']);
 
         // Advertisements routes (public)
         Route::prefix('advertisements')->group(function () {
@@ -123,23 +146,23 @@ Route::prefix('v1')->group(function () {
         });
 
         // Public shop routes
-        Route::get('/shops', [\App\Http\Controllers\Api\V1\ShopController::class, 'index']);
-        Route::get('/shops/{shop}', [\App\Http\Controllers\Api\V1\ShopController::class, 'show']);
-        Route::get('/shops/{shop}/products', [\App\Http\Controllers\Api\V1\ShopController::class, 'products']);
-        Route::get('/shops/{shop}/services', [\App\Http\Controllers\Api\V1\ShopController::class, 'services']);
+        Route::get('/shops', [ShopController::class, 'index']);
+        Route::get('/shops/{shop}', [ShopController::class, 'show']);
+        Route::get('/shops/{shop}/products', [ShopController::class, 'products']);
+        Route::get('/shops/{shop}/services', [ShopController::class, 'services']);
 
         // Public product routes
-        Route::get('/products', [\App\Http\Controllers\Api\V1\ProductController::class, 'index']);
-        Route::get('/products/by-slug/{slug}', [\App\Http\Controllers\Api\V1\ProductController::class, 'showBySlug']);
-        Route::get('/products/{product}', [\App\Http\Controllers\Api\V1\ProductController::class, 'show']);
+        Route::get('/products', [ProductController::class, 'index']);
+        Route::get('/products/by-slug/{slug}', [ProductController::class, 'showBySlug']);
+        Route::get('/products/{product}', [ProductController::class, 'show']);
         Route::get('/products/{product}/reviews', [ReviewController::class, 'productReviews']);
 
         // Public special offers
-        Route::get('/special-offers', [\App\Http\Controllers\Api\V1\PublicSpecialOfferController::class, 'index']);
+        Route::get('/special-offers', [PublicSpecialOfferController::class, 'index']);
 
         // Public service routes
-        Route::get('/services', [\App\Http\Controllers\Api\V1\ServiceController::class, 'index']);
-        Route::get('/services/{service}', [\App\Http\Controllers\Api\V1\ServiceController::class, 'show']);
+        Route::get('/services', [ServiceController::class, 'index']);
+        Route::get('/services/{service}', [ServiceController::class, 'show']);
         Route::get('/services/{service}/reviews', [ReviewController::class, 'serviceReviews']);
 
         // Public review routes
@@ -148,10 +171,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/reviews/{review}/replies', [ReviewReplyController::class, 'index']);
 
         // Public vendor routes (for browsing vendor products/services before ordering)
-        Route::get('/vendors', [\App\Http\Controllers\Api\V1\VendorController::class, 'index']);
-        Route::get('/vendors/{vendor}', [\App\Http\Controllers\Api\V1\VendorController::class, 'show']);
-        Route::get('/vendors/{vendor}/products', [\App\Http\Controllers\Api\V1\VendorController::class, 'products']);
-        Route::get('/vendors/{vendor}/services', [\App\Http\Controllers\Api\V1\VendorController::class, 'services']);
+        Route::get('/vendors', [VendorController::class, 'index']);
+        Route::get('/vendors/{vendor}', [VendorController::class, 'show']);
+        Route::get('/vendors/{vendor}/products', [VendorController::class, 'products']);
+        Route::get('/vendors/{vendor}/services', [VendorController::class, 'services']);
         Route::get('/vendors/{vendor}/reviews', [ReviewController::class, 'vendorReviews']);
     });
 
@@ -187,32 +210,32 @@ Route::prefix('v1')->group(function () {
         // (customer, vendor, influencer, etc). Returns the caller's referral
         // code, points total, and milestone progress. Creates a referral
         // code on first access so the user always has something to share.
-        Route::get('/me/referral-summary', [\App\Http\Controllers\Api\V1\MyReferralController::class, 'show']);
+        Route::get('/me/referral-summary', [MyReferralController::class, 'show']);
 
-        Route::get('/me/payout-details', [\App\Http\Controllers\Api\V1\UserPayoutDetailsController::class, 'show']);
-        Route::post('/me/payout-details', [\App\Http\Controllers\Api\V1\UserPayoutDetailsController::class, 'store']);
-        Route::post('/me/payout-details/verify', [\App\Http\Controllers\Api\V1\UserPayoutDetailsController::class, 'verify']);
+        Route::get('/me/payout-details', [UserPayoutDetailsController::class, 'show']);
+        Route::post('/me/payout-details', [UserPayoutDetailsController::class, 'store']);
+        Route::post('/me/payout-details/verify', [UserPayoutDetailsController::class, 'verify']);
 
-        Route::get('/me/referral-payout-requests', [\App\Http\Controllers\Api\V1\MyReferralPayoutController::class, 'index']);
-        Route::post('/me/referral-payout-requests', [\App\Http\Controllers\Api\V1\MyReferralPayoutController::class, 'store']);
-        Route::get('/me/referral-payout-requests/{payoutRequest}', [\App\Http\Controllers\Api\V1\MyReferralPayoutController::class, 'show']);
-        Route::post('/me/referral-payout-requests/{payoutRequest}/cancel', [\App\Http\Controllers\Api\V1\MyReferralPayoutController::class, 'cancel']);
+        Route::get('/me/referral-payout-requests', [MyReferralPayoutController::class, 'index']);
+        Route::post('/me/referral-payout-requests', [MyReferralPayoutController::class, 'store']);
+        Route::get('/me/referral-payout-requests/{payoutRequest}', [MyReferralPayoutController::class, 'show']);
+        Route::post('/me/referral-payout-requests/{payoutRequest}/cancel', [MyReferralPayoutController::class, 'cancel']);
 
         // Shop management (vendors only)
-        Route::get('/my-shops', [\App\Http\Controllers\Api\V1\ShopController::class, 'myShops']);
-        Route::post('/shops', [\App\Http\Controllers\Api\V1\ShopController::class, 'store']);
-        Route::put('/shops/{shop}', [\App\Http\Controllers\Api\V1\ShopController::class, 'update']);
-        Route::delete('/shops/{shop}', [\App\Http\Controllers\Api\V1\ShopController::class, 'destroy']);
+        Route::get('/my-shops', [ShopController::class, 'myShops']);
+        Route::post('/shops', [ShopController::class, 'store']);
+        Route::put('/shops/{shop}', [ShopController::class, 'update']);
+        Route::delete('/shops/{shop}', [ShopController::class, 'destroy']);
 
         // Product management (vendors only)
-        Route::post('/products', [\App\Http\Controllers\Api\V1\ProductController::class, 'store']);
-        Route::put('/products/{product}', [\App\Http\Controllers\Api\V1\ProductController::class, 'update']);
-        Route::delete('/products/{product}', [\App\Http\Controllers\Api\V1\ProductController::class, 'destroy']);
+        Route::post('/products', [ProductController::class, 'store']);
+        Route::put('/products/{product}', [ProductController::class, 'update']);
+        Route::delete('/products/{product}', [ProductController::class, 'destroy']);
 
         // Service management (vendors only)
-        Route::post('/services', [\App\Http\Controllers\Api\V1\ServiceController::class, 'store']);
-        Route::put('/services/{service}', [\App\Http\Controllers\Api\V1\ServiceController::class, 'update']);
-        Route::delete('/services/{service}', [\App\Http\Controllers\Api\V1\ServiceController::class, 'destroy']);
+        Route::post('/services', [ServiceController::class, 'store']);
+        Route::put('/services/{service}', [ServiceController::class, 'update']);
+        Route::delete('/services/{service}', [ServiceController::class, 'destroy']);
 
         // Address management
         Route::get('/addresses', [AddressController::class, 'index']);
@@ -295,9 +318,9 @@ Route::prefix('v1')->group(function () {
 
         // Vendor Balance routes (vendors only)
         Route::middleware('role:vendor')->prefix('vendor')->group(function () {
-            Route::get('/balance', [\App\Http\Controllers\Api\V1\VendorBalanceController::class, 'index']);
-            Route::get('/transactions', [\App\Http\Controllers\Api\V1\VendorBalanceController::class, 'transactions']);
-            Route::get('/field-verification', [\App\Http\Controllers\Api\V1\VendorFieldVerificationController::class, 'show']);
+            Route::get('/balance', [VendorBalanceController::class, 'index']);
+            Route::get('/transactions', [VendorBalanceController::class, 'transactions']);
+            Route::get('/field-verification', [VendorFieldVerificationController::class, 'show']);
         });
 
         // Chat routes (real-time messaging with vendors)
@@ -381,22 +404,22 @@ Route::prefix('v1')->group(function () {
             ->withoutMiddleware(['auth:sanctum']);
 
         // Tier upgrade payment webhook (public, no auth)
-        Route::post('/vendor/upgrade-tier/webhook', [\App\Http\Controllers\Api\V1\TierUpgradeController::class, 'webhook'])
+        Route::post('/vendor/upgrade-tier/webhook', [TierUpgradeController::class, 'webhook'])
             ->name('api.v1.tier-upgrade.webhook')
             ->withoutMiddleware(['auth:sanctum']);
 
         // Tier upgrade payment callback (public, no auth)
-        Route::get('/vendor/upgrade-tier/payment/callback', [\App\Http\Controllers\Api\V1\TierUpgradeController::class, 'callback'])
+        Route::get('/vendor/upgrade-tier/payment/callback', [TierUpgradeController::class, 'callback'])
             ->name('api.v1.tier-upgrade.callback')
             ->withoutMiddleware(['auth:sanctum']);
 
         // Admin routes (admin only)
         Route::prefix('admin')->middleware('admin')->group(function () {
             // Vendor management
-            Route::put('/vendors/{vendor}', [\App\Http\Controllers\Api\V1\VendorController::class, 'update'])->name('api.vendors.update');
+            Route::put('/vendors/{vendor}', [VendorController::class, 'update'])->name('api.vendors.update');
 
             // Category management
-            Route::apiResource('categories', \App\Http\Controllers\Api\V1\Admin\AdminCategoryController::class)->names([
+            Route::apiResource('categories', AdminCategoryController::class)->names([
                 'index' => 'api.categories.index',
                 'store' => 'api.categories.store',
                 'show' => 'api.categories.show',
@@ -405,7 +428,7 @@ Route::prefix('v1')->group(function () {
             ]);
 
             // Interest management
-            Route::apiResource('interests', \App\Http\Controllers\Api\V1\Admin\AdminInterestController::class)->names([
+            Route::apiResource('interests', AdminInterestController::class)->names([
                 'index' => 'api.interests.index',
                 'store' => 'api.interests.store',
                 'show' => 'api.interests.show',
@@ -414,7 +437,7 @@ Route::prefix('v1')->group(function () {
             ]);
 
             // Personality trait management
-            Route::apiResource('personality-traits', \App\Http\Controllers\Api\V1\Admin\AdminPersonalityTraitController::class)->names([
+            Route::apiResource('personality-traits', AdminPersonalityTraitController::class)->names([
                 'index' => 'api.personality-traits.index',
                 'store' => 'api.personality-traits.store',
                 'show' => 'api.personality-traits.show',
@@ -422,16 +445,11 @@ Route::prefix('v1')->group(function () {
                 'destroy' => 'api.personality-traits.destroy',
             ]);
 
-            // Payout request management
-            Route::get('payout-requests', [PayoutRequestController::class, 'index']);
-            Route::post('payout-requests/{payoutRequest}/approve', [PayoutRequestController::class, 'approve']);
-            Route::post('payout-requests/{payoutRequest}/reject', [PayoutRequestController::class, 'reject']);
-
             // Vendor Balance management (admin only)
             Route::prefix('vendor-balances')->group(function () {
-                Route::get('/', [\App\Http\Controllers\Api\V1\Admin\AdminVendorBalanceController::class, 'index']);
-                Route::get('/{vendor}', [\App\Http\Controllers\Api\V1\Admin\AdminVendorBalanceController::class, 'show']);
-                Route::post('/{vendor}/payout', [\App\Http\Controllers\Api\V1\Admin\AdminVendorBalanceController::class, 'payout']);
+                Route::get('/', [AdminVendorBalanceController::class, 'index']);
+                Route::get('/{vendor}', [AdminVendorBalanceController::class, 'show']);
+                Route::post('/{vendor}/payout', [AdminVendorBalanceController::class, 'payout']);
             });
 
             // Target management
@@ -455,11 +473,21 @@ Route::prefix('v1')->group(function () {
 
             // Tier upgrade management
             Route::prefix('vendor/upgrade-tier')->group(function () {
-                Route::get('/', [\App\Http\Controllers\Api\V1\Admin\AdminTierUpgradeController::class, 'index']);
-                Route::get('/{tierUpgradeRequest}', [\App\Http\Controllers\Api\V1\Admin\AdminTierUpgradeController::class, 'show']);
-                Route::post('/{tierUpgradeRequest}/approve', [\App\Http\Controllers\Api\V1\Admin\AdminTierUpgradeController::class, 'approve']);
-                Route::post('/{tierUpgradeRequest}/reject', [\App\Http\Controllers\Api\V1\Admin\AdminTierUpgradeController::class, 'reject']);
+                Route::get('/', [AdminTierUpgradeController::class, 'index']);
+                Route::get('/{tierUpgradeRequest}', [AdminTierUpgradeController::class, 'show']);
+                Route::post('/{tierUpgradeRequest}/approve', [AdminTierUpgradeController::class, 'approve']);
+                Route::post('/{tierUpgradeRequest}/reject', [AdminTierUpgradeController::class, 'reject']);
             });
+        });
+
+        // Payout request management
+        Route::prefix('admin')->group(function () {
+            Route::get('payout-requests', [PayoutRequestController::class, 'index'])
+                ->middleware('permission:payouts.view');
+            Route::post('payout-requests/{payoutRequest}/approve', [PayoutRequestController::class, 'approve'])
+                ->middleware('permission:payouts.manage');
+            Route::post('payout-requests/{payoutRequest}/reject', [PayoutRequestController::class, 'reject'])
+                ->middleware('permission:payouts.manage');
         });
 
         // Influencer dashboard and referral code routes
@@ -502,57 +530,67 @@ Route::prefix('v1')->group(function () {
         });
 
         // Admin platform commission tracking
-        Route::middleware('role:admin,super_admin')->prefix('admin')->group(function () {
-            Route::get('commission/statistics', [\App\Http\Controllers\Api\V1\PlatformCommissionController::class, 'index']);
-            Route::get('commission/monthly-trend', [\App\Http\Controllers\Api\V1\PlatformCommissionController::class, 'monthlyTrend']);
+        Route::prefix('admin')->group(function () {
+            Route::get('commission/statistics', [PlatformCommissionController::class, 'index'])
+                ->middleware('permission:commission.view');
+            Route::get('commission/monthly-trend', [PlatformCommissionController::class, 'monthlyTrend'])
+                ->middleware('permission:commission.view');
 
             // Admin payout management
-            Route::get('payouts', [\App\Http\Controllers\Api\V1\AdminPayoutController::class, 'index']);
-            Route::get('payouts/{payoutRequest}', [\App\Http\Controllers\Api\V1\AdminPayoutController::class, 'show']);
-            Route::post('payouts/{payoutRequest}/approve', [\App\Http\Controllers\Api\V1\AdminPayoutController::class, 'approve']);
-            Route::post('payouts/{payoutRequest}/reject', [\App\Http\Controllers\Api\V1\AdminPayoutController::class, 'reject']);
-            Route::post('payouts/{payoutRequest}/mark-paid', [\App\Http\Controllers\Api\V1\AdminPayoutController::class, 'markAsPaid']);
-            Route::post('payouts/{payoutRequest}/process', [\App\Http\Controllers\Api\V1\AdminPayoutController::class, 'process']);
-            Route::post('payouts/{payoutRequest}/finalize', [\App\Http\Controllers\Api\V1\AdminPayoutController::class, 'finalize']);
-            Route::get('paystack-balance', [\App\Http\Controllers\Api\V1\AdminPayoutController::class, 'paystackBalance']);
+            Route::get('payouts', [AdminPayoutController::class, 'index'])
+                ->middleware('permission:payouts.view');
+            Route::get('payouts/{payoutRequest}', [AdminPayoutController::class, 'show'])
+                ->middleware('permission:payouts.view');
+            Route::post('payouts/{payoutRequest}/approve', [AdminPayoutController::class, 'approve'])
+                ->middleware('permission:payouts.manage');
+            Route::post('payouts/{payoutRequest}/reject', [AdminPayoutController::class, 'reject'])
+                ->middleware('permission:payouts.manage');
+            Route::post('payouts/{payoutRequest}/mark-paid', [AdminPayoutController::class, 'markAsPaid'])
+                ->middleware('permission:payouts.manage');
+            Route::post('payouts/{payoutRequest}/process', [AdminPayoutController::class, 'process'])
+                ->middleware('permission:payouts.manage');
+            Route::post('payouts/{payoutRequest}/finalize', [AdminPayoutController::class, 'finalize'])
+                ->middleware('permission:payouts.manage');
+            Route::get('paystack-balance', [AdminPayoutController::class, 'paystackBalance'])
+                ->middleware('permission:payouts.view');
         });
 
         // Vendor payout requests
         Route::middleware('role:vendor')->prefix('vendor')->group(function () {
-            Route::get('payouts', [\App\Http\Controllers\Api\V1\VendorPayoutController::class, 'index']);
-            Route::post('payouts/request', [\App\Http\Controllers\Api\V1\VendorPayoutController::class, 'store']);
-            Route::get('payouts/{payoutRequest}', [\App\Http\Controllers\Api\V1\VendorPayoutController::class, 'show']);
-            Route::get('balance', [\App\Http\Controllers\Api\V1\VendorPayoutController::class, 'balance']);
+            Route::get('payouts', [VendorPayoutController::class, 'index']);
+            Route::post('payouts/request', [VendorPayoutController::class, 'store']);
+            Route::get('payouts/{payoutRequest}', [VendorPayoutController::class, 'show']);
+            Route::get('balance', [VendorPayoutController::class, 'balance']);
         });
 
         // Tier upgrade routes (vendor only)
         Route::prefix('vendor/upgrade-tier')->middleware('role:vendor')->group(function () {
-            Route::get('/summary', [\App\Http\Controllers\Api\V1\TierUpgradeController::class, 'summary']);
-            Route::post('/payment/initiate', [\App\Http\Controllers\Api\V1\TierUpgradeController::class, 'initiatePayment'])
+            Route::get('/summary', [TierUpgradeController::class, 'summary']);
+            Route::post('/payment/initiate', [TierUpgradeController::class, 'initiatePayment'])
                 ->middleware('throttle:5,1');
-            Route::post('/payment/verify', [\App\Http\Controllers\Api\V1\TierUpgradeController::class, 'verifyPayment'])
+            Route::post('/payment/verify', [TierUpgradeController::class, 'verifyPayment'])
                 ->middleware('throttle:10,1');
-            Route::post('/submit-document', [\App\Http\Controllers\Api\V1\TierUpgradeController::class, 'submitDocument'])
+            Route::post('/submit-document', [TierUpgradeController::class, 'submitDocument'])
                 ->middleware('throttle:5,1');
-            Route::get('/status', [\App\Http\Controllers\Api\V1\TierUpgradeController::class, 'status']);
-            Route::delete('/cancel', [\App\Http\Controllers\Api\V1\TierUpgradeController::class, 'cancel']);
+            Route::get('/status', [TierUpgradeController::class, 'status']);
+            Route::delete('/cancel', [TierUpgradeController::class, 'cancel']);
         });
 
         // Vendor payout details management
         Route::middleware('role:vendor')->prefix('vendor')->group(function () {
-            Route::get('payout-details/mobile-money-providers', [\App\Http\Controllers\Api\V1\VendorPayoutDetailController::class, 'mobileMoneyProviders']);
-            Route::get('payout-details/banks', [\App\Http\Controllers\Api\V1\VendorPayoutDetailController::class, 'banks']);
-            Route::get('payout-details', [\App\Http\Controllers\Api\V1\VendorPayoutDetailController::class, 'index']);
-            Route::post('payout-details', [\App\Http\Controllers\Api\V1\VendorPayoutDetailController::class, 'store']);
-            Route::delete('payout-details/{vendorPayoutDetail}', [\App\Http\Controllers\Api\V1\VendorPayoutDetailController::class, 'destroy']);
+            Route::get('payout-details/mobile-money-providers', [VendorPayoutDetailController::class, 'mobileMoneyProviders']);
+            Route::get('payout-details/banks', [VendorPayoutDetailController::class, 'banks']);
+            Route::get('payout-details', [VendorPayoutDetailController::class, 'index']);
+            Route::post('payout-details', [VendorPayoutDetailController::class, 'store']);
+            Route::delete('payout-details/{vendorPayoutDetail}', [VendorPayoutDetailController::class, 'destroy']);
         });
 
         // Vendor special offers management
         Route::middleware('role:vendor')->prefix('vendor')->group(function () {
-            Route::get('special-offers', [\App\Http\Controllers\Api\V1\VendorSpecialOfferController::class, 'index']);
-            Route::post('special-offers', [\App\Http\Controllers\Api\V1\VendorSpecialOfferController::class, 'store']);
-            Route::put('special-offers/{special_offer}', [\App\Http\Controllers\Api\V1\VendorSpecialOfferController::class, 'update']);
-            Route::delete('special-offers/{special_offer}', [\App\Http\Controllers\Api\V1\VendorSpecialOfferController::class, 'destroy']);
+            Route::get('special-offers', [VendorSpecialOfferController::class, 'index']);
+            Route::post('special-offers', [VendorSpecialOfferController::class, 'store']);
+            Route::put('special-offers/{special_offer}', [VendorSpecialOfferController::class, 'update']);
+            Route::delete('special-offers/{special_offer}', [VendorSpecialOfferController::class, 'destroy']);
         });
 
         // Waw Videos (short-form video feed)
@@ -581,6 +619,6 @@ Route::prefix('v1')->group(function () {
     });
 
     // Delivery confirmation (public - no auth required)
-    Route::post('delivery/confirm', [\App\Http\Controllers\Api\V1\DeliveryConfirmationController::class, 'confirm']);
-    Route::post('delivery/verify', [\App\Http\Controllers\Api\V1\DeliveryConfirmationController::class, 'verify']);
+    Route::post('delivery/confirm', [DeliveryConfirmationController::class, 'confirm']);
+    Route::post('delivery/verify', [DeliveryConfirmationController::class, 'verify']);
 });

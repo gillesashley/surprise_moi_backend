@@ -14,8 +14,7 @@ class TargetPolicy
     {
         return $user->isFieldAgent()
             || $user->isEmployee()
-            || $user->isAdmin()
-            || $user->isSuperAdmin();
+            || $user->hasPermission('targets.view');
     }
 
     /**
@@ -24,8 +23,7 @@ class TargetPolicy
     public function view(User $user, Target $target): bool
     {
         return $user->id === $target->user_id
-            || $user->isAdmin()
-            || $user->isSuperAdmin();
+            || $user->hasPermission('targets.view');
     }
 
     /**
@@ -33,7 +31,7 @@ class TargetPolicy
      */
     public function create(User $user): bool
     {
-        return $user->isAdmin() || $user->isSuperAdmin();
+        return $user->hasPermission('targets.manage');
     }
 
     /**
@@ -41,7 +39,7 @@ class TargetPolicy
      */
     public function update(User $user, Target $target): bool
     {
-        return $user->isAdmin() || $user->isSuperAdmin();
+        return $user->hasPermission('targets.manage');
     }
 
     /**
@@ -49,7 +47,7 @@ class TargetPolicy
      */
     public function delete(User $user, Target $target): bool
     {
-        return $user->isAdmin() || $user->isSuperAdmin();
+        return $user->hasPermission('targets.manage');
     }
 
     /**
@@ -57,7 +55,7 @@ class TargetPolicy
      */
     public function restore(User $user, Target $target): bool
     {
-        return $user->isAdmin() || $user->isSuperAdmin();
+        return $user->hasPermission('targets.manage');
     }
 
     /**
@@ -65,6 +63,6 @@ class TargetPolicy
      */
     public function forceDelete(User $user, Target $target): bool
     {
-        return $user->isAdmin() || $user->isSuperAdmin();
+        return $user->hasPermission('targets.manage');
     }
 }

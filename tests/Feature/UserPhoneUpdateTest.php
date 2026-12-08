@@ -23,7 +23,6 @@ class UserPhoneUpdateTest extends TestCase
         $user = User::factory()->create(['phone' => '0240000001']);
 
         $response = $this->actingAs($admin)
-            ->withSession(['user_management.verified_at' => time()])
             ->put(route('users.update', $user), [
                 'name' => $user->name,
                 'email' => $user->email,
@@ -42,7 +41,6 @@ class UserPhoneUpdateTest extends TestCase
         $user = User::factory()->create(['phone' => '0240000002']);
 
         $response = $this->actingAs($admin)
-            ->withSession(['user_management.verified_at' => time()])
             ->put(route('users.update', $user), [
                 'name' => $user->name,
                 'email' => $user->email,
@@ -60,7 +58,6 @@ class UserPhoneUpdateTest extends TestCase
         $user = User::factory()->create(['phone' => '0240000001']);
 
         $response = $this->actingAs($admin)
-            ->withSession(['user_management.verified_at' => time()])
             ->put(route('users.update', $user), [
                 'name' => $user->name,
                 'email' => $user->email,

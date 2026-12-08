@@ -12,7 +12,7 @@ class SettingPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->isSuperAdmin();
+        return $user->hasPermission('vendor_onboarding_settings.view');
     }
 
     /**
@@ -20,7 +20,7 @@ class SettingPolicy
      */
     public function view(User $user, Setting $setting): bool
     {
-        return $user->isSuperAdmin();
+        return $user->hasPermission('vendor_onboarding_settings.view');
     }
 
     /**
@@ -28,7 +28,7 @@ class SettingPolicy
      */
     public function create(User $user): bool
     {
-        return $user->isSuperAdmin();
+        return $user->hasPermission('vendor_onboarding_settings.manage');
     }
 
     /**
@@ -36,7 +36,7 @@ class SettingPolicy
      */
     public function updateAny(User $user): bool
     {
-        return $user->isSuperAdmin();
+        return $user->hasPermission('vendor_onboarding_settings.manage');
     }
 
     /**
@@ -44,7 +44,7 @@ class SettingPolicy
      */
     public function update(User $user, Setting $setting): bool
     {
-        return $user->isSuperAdmin();
+        return $user->hasPermission('vendor_onboarding_settings.manage');
     }
 
     /**

@@ -42,7 +42,6 @@ class DomainEventAuditTest extends TestCase
         }
 
         $response = $this->actingAs($admin)
-            ->withSession(['user_management.verified_at' => time()])
             ->post(route('vendor-applications.approve', $app));
 
         if ($response->status() !== 302 && $response->status() !== 200) {
@@ -72,7 +71,6 @@ class DomainEventAuditTest extends TestCase
         $app = FieldAgentApplication::factory()->pending()->create();
 
         $this->actingAs($admin)
-            ->withSession(['user_management.verified_at' => time()])
             ->post("/dashboard/field-agent-applications/{$app->id}/approve");
 
         $this->assertDatabaseHas('activity_log', [
@@ -89,7 +87,6 @@ class DomainEventAuditTest extends TestCase
         $app = FieldAgentApplication::factory()->pending()->create();
 
         $this->actingAs($admin)
-            ->withSession(['user_management.verified_at' => time()])
             ->post("/dashboard/field-agent-applications/{$app->id}/reject", [
                 'rejection_reason' => 'Docs unclear — please resubmit',
             ]);
@@ -112,7 +109,6 @@ class DomainEventAuditTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->withSession(['user_management.verified_at' => time()])
             ->post(route('vendor-applications.reject', $app), [
                 'rejection_reason' => 'Documents unclear, please resubmit',
             ]);
@@ -148,7 +144,6 @@ class DomainEventAuditTest extends TestCase
         $target = User::factory()->create(['role' => 'customer']);
 
         $this->actingAs($superAdmin)
-            ->withSession(['user_management.verified_at' => time()])
             ->put("/dashboard/users/{$target->id}", [
                 'name' => $target->name,
                 'email' => $target->email,

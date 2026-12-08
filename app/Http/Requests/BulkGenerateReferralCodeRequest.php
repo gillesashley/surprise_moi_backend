@@ -8,7 +8,7 @@ class BulkGenerateReferralCodeRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->isAdmin() || $this->user()->isSuperAdmin();
+        return $this->user()->hasPermission('referral_codes.manage');
     }
 
     /**

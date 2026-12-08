@@ -2,12 +2,14 @@
 
 use App\Http\Middleware\AuditLogMiddleware;
 use App\Http\Middleware\EnsureDashboardAccess;
+use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureRiderApproved;
+use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\EnsureUserIsAdmin;
-use App\Http\Middleware\EnsureUserManagementAccess;
 use App\Http\Middleware\EnsureUserRole;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SetCacheHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -58,11 +60,12 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
-            'cache.headers' => \App\Http\Middleware\SetCacheHeaders::class,
+            'cache.headers' => SetCacheHeaders::class,
             'dashboard' => EnsureDashboardAccess::class,
+            'permission' => EnsurePermission::class,
             'rider.approved' => EnsureRiderApproved::class,
             'role' => EnsureUserRole::class,
-            'user-management' => EnsureUserManagementAccess::class,
+            'super-admin' => EnsureSuperAdmin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

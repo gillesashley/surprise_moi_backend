@@ -24,8 +24,8 @@ class PayoutRequestController extends Controller
 
         $query = PayoutRequest::query()->with(['user']);
 
-        // Admin can see all, users see only their own
-        if (! $request->user()->isAdmin() && ! $request->user()->isSuperAdmin()) {
+        // payouts.manage lists every row. payouts.view does not.
+        if (! $request->user()->hasPermission('payouts.manage')) {
             $query->where('user_id', $request->user()->id);
         }
 

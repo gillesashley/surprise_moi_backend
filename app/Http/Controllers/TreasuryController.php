@@ -22,20 +22,10 @@ class TreasuryController extends Controller
     public function __construct(protected PaystackService $paystackService) {}
 
     /**
-     * Ensure only super_admin can access treasury.
-     */
-    private function authorizeSuperAdmin(): void
-    {
-        abort_unless(auth()->user()->role === 'super_admin', 403);
-    }
-
-    /**
      * Overview tab — balance, transaction totals, recent transactions.
      */
     public function index(Request $request): Response
     {
-        $this->authorizeSuperAdmin();
-
         $balance = $this->paystackService->checkBalance();
         $totals = $this->paystackService->getTransactionTotals();
         $recentTransactions = $this->paystackService->listTransactions(['perPage' => 10, 'page' => 1]);
@@ -53,8 +43,6 @@ class TreasuryController extends Controller
      */
     public function transactions(Request $request): Response
     {
-        $this->authorizeSuperAdmin();
-
         $filters = $request->only(['from', 'to', 'status', 'page']);
         $filters['perPage'] = 20;
         $transactions = $this->paystackService->listTransactions($filters);
@@ -71,8 +59,6 @@ class TreasuryController extends Controller
      */
     public function settlements(Request $request): Response
     {
-        $this->authorizeSuperAdmin();
-
         $filters = $request->only(['from', 'to', 'page']);
         $filters['perPage'] = 20;
         $settlements = $this->paystackService->listSettlements($filters);
@@ -89,8 +75,6 @@ class TreasuryController extends Controller
      */
     public function transfers(Request $request): Response
     {
-        $this->authorizeSuperAdmin();
-
         $balance = $this->paystackService->checkBalance();
         $bankAccount = CompanyBankAccount::getActive();
         $transferHistory = TreasuryTransfer::with('companyBankAccount', 'initiatedBy')
@@ -113,8 +97,6 @@ class TreasuryController extends Controller
      */
     public function refresh(): RedirectResponse
     {
-        $this->authorizeSuperAdmin();
-
         CacheService::flushTreasuryCaches();
 
         return back()->with('success', 'Treasury data refreshed.');
@@ -125,8 +107,6 @@ class TreasuryController extends Controller
      */
     public function bankAccount(): Response
     {
-        $this->authorizeSuperAdmin();
-
         $bankAccount = CompanyBankAccount::getActive();
         $banks = $this->paystackService->getBanks('ghana');
 
@@ -143,8 +123,6 @@ class TreasuryController extends Controller
      */
     public function verifyBankAccount(VerifyBankAccountRequest $request): JsonResponse
     {
-        $this->authorizeSuperAdmin();
-
         $result = $this->paystackService->resolveAccountNumber(
             $request->input('account_number'),
             $request->input('bank_code')
@@ -158,8 +136,6 @@ class TreasuryController extends Controller
      */
     public function saveBankAccount(SaveCompanyBankAccountRequest $request): RedirectResponse
     {
-        $this->authorizeSuperAdmin();
-
         // Create transfer recipient on Paystack
         $recipientResult = $this->paystackService->createTransferRecipient(
             'ghipss',
@@ -194,8 +170,6 @@ class TreasuryController extends Controller
      */
     public function initiateTransfer(InitiateTransferRequest $request): JsonResponse|RedirectResponse
     {
-        $this->authorizeSuperAdmin();
-
         $bankAccount = CompanyBankAccount::getActive();
         if (! $bankAccount || ! $bankAccount->paystack_recipient_code) {
             return back()->withErrors(['amount' => 'No active bank account configured. Please set up a bank account first.']);
@@ -263,8 +237,6 @@ class TreasuryController extends Controller
      */
     public function finalizeTransfer(FinalizeTransferRequest $request): JsonResponse
     {
-        $this->authorizeSuperAdmin();
-
         $transferCode = $request->input('transfer_code');
         $otp = $request->input('otp');
 
@@ -300,8 +272,6 @@ class TreasuryController extends Controller
      */
     public function resendTransferOtp(ResendTransferOtpRequest $request): JsonResponse
     {
-        $this->authorizeSuperAdmin();
-
         $result = $this->paystackService->resendTransferOtp($request->input('transfer_code'));
 
         return response()->json($result, $result['success'] ? 200 : 422);

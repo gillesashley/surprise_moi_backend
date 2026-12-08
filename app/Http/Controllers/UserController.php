@@ -17,9 +17,16 @@ use Inertia\Inertia;
 class UserController extends Controller
 {
     /**
-     * Available roles for users.
+     * Product identities plus the built-in admin slugs shown on list pages.
      */
     private const ROLES = ['customer', 'vendor', 'admin', 'super_admin', 'influencer', 'field_agent', 'employee'];
+
+    /**
+     * Fixed product identities. Staff slugs live in the roles table.
+     *
+     * @var list<string>
+     */
+    private const PRODUCT_ROLES = ['customer', 'vendor', 'influencer', 'field_agent', 'employee'];
 
     /**
      * Apply shared filtering and sorting to a user query.
@@ -30,9 +37,13 @@ class UserController extends Controller
     {
         $roleFilter = $request->input('role');
         if ($roleFilter) {
-            $roles = array_intersect(explode(',', $roleFilter), self::ROLES);
-            if (! empty($roles)) {
-                $query->whereIn('role', $roles);
+            if ($roleFilter === 'staff') {
+                $query->whereIn('role', User::staffSlugs());
+            } else {
+                $roles = array_intersect(explode(',', $roleFilter), $this->filterableRoleSlugs());
+                if (! empty($roles)) {
+                    $query->whereIn('role', $roles);
+                }
             }
         }
 
@@ -260,8 +271,10 @@ class UserController extends Controller
      */
     public function edit(User $user)
     {
+        $currentUser = Auth::user();
+
         // Only super_admin can edit super_admin users
-        if ($user->isSuperAdmin() && ! Auth::user()->isSuperAdmin()) {
+        if ($user->isSuperAdmin() && ! $currentUser->isSuperAdmin()) {
             return back()->with('error', 'You do not have permission to edit super admin users.');
         }
 
@@ -270,8 +283,8 @@ class UserController extends Controller
                 ...$user->only(['id', 'name', 'email', 'phone', 'role', 'bio', 'date_of_birth', 'gender', 'is_popular']),
                 'avatar' => storage_url($user->avatar),
             ],
-            'roles' => self::ROLES,
-            'canEditRole' => Auth::user()->isSuperAdmin() || ! $user->isAdmin(),
+            'roles' => $this->rolesForEdit($currentUser, $user),
+            'canEditRole' => $currentUser->isSuperAdmin() || ! $user->isAdmin(),
         ]);
     }
 
@@ -287,15 +300,7 @@ class UserController extends Controller
             return back()->with('error', 'You do not have permission to edit super admin users.');
         }
 
-        // Determine which roles the current user can assign
-        $allowedRoles = $currentUser->isSuperAdmin()
-            ? self::ROLES
-            : ['customer', 'vendor']; // Regular admins can only assign customer/vendor
-
-        // If current user is not super_admin and trying to modify an admin's role
-        if (! $currentUser->isSuperAdmin() && $user->isAdmin()) {
-            $allowedRoles = [$user->role]; // Can only keep the current role
-        }
+        $allowedRoles = $this->rolesAssignableBy($currentUser, $user);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -313,6 +318,10 @@ class UserController extends Controller
         if ($request->hasFile('avatar')) {
             $avatarPath = $request->file('avatar')->store('avatars', 'r2');
             $validated['avatar'] = $avatarPath;
+        }
+
+        if ($user->isSuperAdmin() && $validated['role'] !== 'super_admin' && User::query()->where('role', 'super_admin')->count() < 2) {
+            return back()->with('error', 'You cannot remove the last super admin.');
         }
 
         // Prevent demoting yourself from super_admin
@@ -381,5 +390,44 @@ class UserController extends Controller
         $user->delete();
 
         return redirect()->route('users.index')->with('success', 'User deleted successfully.');
+    }
+
+    /**
+     * Product roles plus every staff slug. "staff" is a filter token, not a slug.
+     *
+     * @return list<string>
+     */
+    private function filterableRoleSlugs(): array
+    {
+        return array_values(array_unique(array_merge(
+            self::PRODUCT_ROLES,
+            User::staffSlugs(),
+        )));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function rolesAssignableBy(User $actor, User $target): array
+    {
+        if ($actor->isSuperAdmin()) {
+            return $this->filterableRoleSlugs();
+        }
+
+        if ($target->hasStaffRole() || $target->isAdmin()) {
+            return [$target->role];
+        }
+
+        return ['customer', 'vendor'];
+    }
+
+    /**
+     * Options shown on the edit form. Matches the set update() will accept.
+     *
+     * @return list<string>
+     */
+    private function rolesForEdit(User $actor, User $target): array
+    {
+        return $this->rolesAssignableBy($actor, $target);
     }
 }

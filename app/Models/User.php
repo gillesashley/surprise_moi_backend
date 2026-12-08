@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PermissionCatalog;
 use App\Traits\Auditable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -404,6 +406,50 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->role === 'super_admin';
     }
 
+    public function hasStaffRole(): bool
+    {
+        return in_array($this->role, self::staffSlugs(), true);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function staffSlugs(): array
+    {
+        return Cache::rememberForever('staff_role_slugs', function () {
+            return Role::query()->pluck('slug')->all();
+        });
+    }
+
+    public function hasPermission(string $key): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        return in_array($key, $this->permissionKeys(), true);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function permissionKeys(): array
+    {
+        if ($this->isSuperAdmin()) {
+            return PermissionCatalog::keys();
+        }
+
+        if (! $this->hasStaffRole()) {
+            return [];
+        }
+
+        return Cache::rememberForever('role_permissions:'.$this->role, function () {
+            $role = Role::query()->where('slug', $this->role)->first();
+
+            return $role ? $role->permissions()->pluck('key')->all() : [];
+        });
+    }
+
     /**
      * Check if user is an influencer.
      */
@@ -504,7 +550,8 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function canAccessDashboard(): bool
     {
-        return in_array($this->role, ['admin', 'super_admin', 'influencer', 'field_agent', 'employee']);
+        return in_array($this->role, ['influencer', 'field_agent', 'employee'], true)
+            || $this->hasStaffRole();
     }
 
     /**

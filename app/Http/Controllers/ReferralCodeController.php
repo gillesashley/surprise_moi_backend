@@ -147,7 +147,7 @@ class ReferralCodeController extends Controller
         // influencers can create codes but must not be able to enumerate admin
         // or other user lists.
         abort_if(
-            ! $request->user()->isAdmin() && ! $request->user()->isSuperAdmin(),
+            ! $request->user()->hasPermission('referral_codes.manage'),
             403
         );
 

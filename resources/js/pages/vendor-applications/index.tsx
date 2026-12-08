@@ -24,7 +24,6 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { useInactivityLock } from '@/hooks/use-inactivity-lock';
 import { useVendorApprovalEvents } from '@/hooks/use-vendor-approval-events';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
@@ -155,7 +154,6 @@ export default function VendorApplicationsIndex({
     filters,
     statuses,
 }: Props) {
-    useInactivityLock();
     const isDevelopment = import.meta.env.DEV;
 
     const [statusFilter, setStatusFilter] = useState(filters.status || 'all');

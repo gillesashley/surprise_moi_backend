@@ -7,7 +7,6 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { useInactivityLock } from '@/hooks/use-inactivity-lock';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
@@ -83,7 +82,6 @@ const deliveryMethodLabel: Record<string, string> = {
 };
 
 export default function OrdersIndex({ orders, statuses, deliveryMethods, filters }: Props) {
-    useInactivityLock();
     const [searchTerm, setSearchTerm] = useState(filters.search || '');
 
     useEffect(() => {

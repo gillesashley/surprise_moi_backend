@@ -257,7 +257,6 @@ class VendorApplicationFlagTest extends TestCase
             ->create();
 
         $response = $this->actingAs($admin)
-            ->withSession(['user_management.verified_at' => time()])
             ->post("/dashboard/vendor-applications/{$app->id}/flag", [
                 'flag_reason' => 'Ghana card back image is unreadable, please re-upload.',
             ]);
@@ -283,7 +282,6 @@ class VendorApplicationFlagTest extends TestCase
             ->create();
 
         $response = $this->actingAs($admin)
-            ->withSession(['user_management.verified_at' => time()])
             ->post("/dashboard/vendor-applications/{$app->id}/flag", [
                 'flag_reason' => 'Need a clearer selfie photo, current one is blurry.',
             ]);
@@ -305,7 +303,6 @@ class VendorApplicationFlagTest extends TestCase
             ->create();
 
         $response = $this->actingAs($admin)
-            ->withSession(['user_management.verified_at' => time()])
             ->from("/dashboard/vendor-applications/{$app->id}")
             ->post("/dashboard/vendor-applications/{$app->id}/flag", [
                 'flag_reason' => 'Ghana card back is unreadable, please re-upload it.',
@@ -329,7 +326,6 @@ class VendorApplicationFlagTest extends TestCase
             ->create();
 
         $response = $this->actingAs($admin)
-            ->withSession(['user_management.verified_at' => time()])
             ->post("/dashboard/vendor-applications/{$app->id}/flag", []);
 
         $response->assertSessionHasErrors('flag_reason');
@@ -348,7 +344,6 @@ class VendorApplicationFlagTest extends TestCase
             ->create();
 
         $response = $this->actingAs($admin)
-            ->withSession(['user_management.verified_at' => time()])
             ->post("/dashboard/vendor-applications/{$app->id}/flag", [
                 'flag_reason' => 'too short',
             ]);
@@ -369,7 +364,6 @@ class VendorApplicationFlagTest extends TestCase
             ->create();
 
         $response = $this->actingAs($vendor)
-            ->withSession(['user_management.verified_at' => time()])
             ->post("/dashboard/vendor-applications/{$app->id}/flag", [
                 'flag_reason' => 'attempting to flag from a vendor account',
             ]);
@@ -398,7 +392,6 @@ class VendorApplicationFlagTest extends TestCase
             ->create();
 
         $response = $this->actingAs($admin)
-            ->withSession(['user_management.verified_at' => time()])
             ->post("/dashboard/vendor-applications/{$app->id}/approve");
 
         $response->assertRedirect();
@@ -421,7 +414,6 @@ class VendorApplicationFlagTest extends TestCase
             ->create();
 
         $response = $this->actingAs($admin)
-            ->withSession(['user_management.verified_at' => time()])
             ->post("/dashboard/vendor-applications/{$app->id}/reject", [
                 'rejection_reason' => 'No response within grace period and details still missing.',
             ]);
@@ -451,7 +443,6 @@ class VendorApplicationFlagTest extends TestCase
             ]);
 
         $response = $this->actingAs($admin)
-            ->withSession(['user_management.verified_at' => time()])
             ->post("/dashboard/vendor-applications/{$app->id}/flag", [
                 'flag_reason' => 'Updated reason — still need a clearer TIN document.',
             ]);

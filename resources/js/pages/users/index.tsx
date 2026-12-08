@@ -15,7 +15,6 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { useInactivityLock } from '@/hooks/use-inactivity-lock';
 import AppLayout from '@/layouts/app-layout';
 import {
     edit as userEdit,
@@ -102,7 +101,6 @@ export default function UsersIndex({
     activeRole,
     filters,
 }: Props) {
-    useInactivityLock();
     const [searchTerm, setSearchTerm] = useState(filters.search || '');
     const [showDeleteDialog, setShowDeleteDialog] = useState(false);
     const [deleteConfirmation, setDeleteConfirmation] = useState('');

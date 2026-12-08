@@ -8,20 +8,20 @@ use App\Models\User;
 class ReferralMilestoneRewardPolicy
 {
     /**
-     * Only admins and super_admins can view milestone rewards.
+     * Determine whether the user can view milestone rewards.
      */
     public function viewAny(User $user): bool
     {
-        return $user->isAdmin() || $user->isSuperAdmin();
+        return $user->hasPermission('referral_milestones.view');
     }
 
     public function view(User $user, ReferralMilestoneReward $reward): bool
     {
-        return $user->isAdmin() || $user->isSuperAdmin();
+        return $user->hasPermission('referral_milestones.view');
     }
 
     public function update(User $user, ReferralMilestoneReward $reward): bool
     {
-        return $user->isAdmin() || $user->isSuperAdmin();
+        return $user->hasPermission('referral_milestones.manage');
     }
 }

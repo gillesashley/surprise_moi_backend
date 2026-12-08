@@ -4,6 +4,7 @@ import { LucideIcon } from 'lucide-react';
 export interface Auth {
     user: User;
     isSuperAdmin: boolean;
+    permissions: string[];
 }
 
 export interface BreadcrumbItem {

@@ -8,7 +8,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { useInactivityLock } from '@/hooks/use-inactivity-lock';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
@@ -151,7 +150,6 @@ const deliveryStatusColors: Record<string, { bg: string; text: string }> = {
 };
 
 export default function OrderShow({ order, allowedTransitions }: Props) {
-    useInactivityLock();
     const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
     const [pendingStatus, setPendingStatus] = useState<string | null>(null);
     const [isUpdating, setIsUpdating] = useState(false);

@@ -30,8 +30,10 @@ Route::middleware('auth')->group(function () {
     // Vendor Onboarding Settings (Admin/Super Admin only)
     Route::middleware('dashboard')->group(function () {
         Route::get('settings/vendor-onboarding', [VendorOnboardingController::class, 'index'])
+            ->middleware('permission:vendor_onboarding_settings.view')
             ->name('settings.vendor-onboarding.index');
         Route::post('settings/vendor-onboarding', [VendorOnboardingController::class, 'update'])
+            ->middleware('permission:vendor_onboarding_settings.manage')
             ->name('settings.vendor-onboarding.update');
     });
 });

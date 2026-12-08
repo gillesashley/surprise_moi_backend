@@ -15,7 +15,6 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { useInactivityLock } from '@/hooks/use-inactivity-lock';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
@@ -49,7 +48,6 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function VendorVisitsIndex({ visits }: Props) {
-    useInactivityLock();
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>

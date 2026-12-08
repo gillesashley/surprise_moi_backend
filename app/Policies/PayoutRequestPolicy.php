@@ -15,8 +15,7 @@ class PayoutRequestPolicy
         return $user->isInfluencer()
             || $user->isFieldAgent()
             || $user->isEmployee()
-            || $user->isAdmin()
-            || $user->isSuperAdmin();
+            || $user->hasPermission('payouts.view');
     }
 
     /**
@@ -25,8 +24,7 @@ class PayoutRequestPolicy
     public function view(User $user, PayoutRequest $payoutRequest): bool
     {
         return $user->id === $payoutRequest->user_id
-            || $user->isAdmin()
-            || $user->isSuperAdmin();
+            || $user->hasPermission('payouts.view');
     }
 
     /**
@@ -58,7 +56,7 @@ class PayoutRequestPolicy
      */
     public function approve(User $user, PayoutRequest $payoutRequest): bool
     {
-        return ($user->isAdmin() || $user->isSuperAdmin())
+        return $user->hasPermission('payouts.manage')
             && $payoutRequest->status === PayoutRequest::STATUS_PENDING;
     }
 
@@ -67,7 +65,7 @@ class PayoutRequestPolicy
      */
     public function reject(User $user, PayoutRequest $payoutRequest): bool
     {
-        return ($user->isAdmin() || $user->isSuperAdmin())
+        return $user->hasPermission('payouts.manage')
             && $payoutRequest->status === PayoutRequest::STATUS_PENDING;
     }
 

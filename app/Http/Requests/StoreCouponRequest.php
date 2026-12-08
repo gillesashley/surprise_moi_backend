@@ -8,7 +8,7 @@ class StoreCouponRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->role === 'vendor' || $this->user()->role === 'admin';
+        return $this->user()->role === 'vendor' || $this->user()->hasPermission('coupons.manage');
     }
 
     public function rules(): array

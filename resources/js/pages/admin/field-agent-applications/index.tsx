@@ -14,7 +14,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { useInactivityLock } from '@/hooks/use-inactivity-lock';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router } from '@inertiajs/react';
 import Box from '@mui/material/Box';
@@ -59,7 +58,6 @@ export default function FieldAgentApplicationsIndex({
     filters,
     statuses,
 }: Props) {
-    useInactivityLock();
     const [status, setStatus] = useState(filters.status ?? '');
     const [type, setType] = useState(filters.type ?? '');
 

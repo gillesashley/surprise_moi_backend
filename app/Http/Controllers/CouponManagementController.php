@@ -23,7 +23,7 @@ class CouponManagementController extends Controller
 
     public function create()
     {
-        if (! Auth::user()->isAdmin()) {
+        if (! Auth::user()->hasPermission('coupons.manage')) {
             return back()->with('error', 'Only admins can create coupons.');
         }
 
@@ -32,7 +32,7 @@ class CouponManagementController extends Controller
 
     public function store(Request $request)
     {
-        if (! Auth::user()->isAdmin()) {
+        if (! Auth::user()->hasPermission('coupons.manage')) {
             return back()->with('error', 'Only admins can create coupons.');
         }
 
@@ -93,7 +93,7 @@ class CouponManagementController extends Controller
 
     public function destroy(Coupon $coupon)
     {
-        if (! Auth::user()->isAdmin()) {
+        if (! Auth::user()->hasPermission('coupons.manage')) {
             return back()->with('error', 'Only admins can delete coupons.');
         }
 

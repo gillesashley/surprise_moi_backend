@@ -7,7 +7,6 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { useInactivityLock } from '@/hooks/use-inactivity-lock';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
@@ -71,7 +70,6 @@ const formatStatus = (status: string): string => {
 };
 
 export default function PaymentsIndex({ payments, statuses, filters }: Props) {
-    useInactivityLock();
     const [searchTerm, setSearchTerm] = useState(filters.search || '');
 
     useEffect(() => {

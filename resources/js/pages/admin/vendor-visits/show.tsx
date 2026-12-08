@@ -7,7 +7,6 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { useInactivityLock } from '@/hooks/use-inactivity-lock';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
@@ -55,7 +54,6 @@ interface Props {
 }
 
 export default function VendorVisitShow({ visit }: Props) {
-    useInactivityLock();
 
     const breadcrumbs: BreadcrumbItem[] = [
         {

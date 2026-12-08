@@ -17,7 +17,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { useInactivityLock } from '@/hooks/use-inactivity-lock';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
@@ -209,7 +208,6 @@ export default function VendorApplicationShow({
     vendorOrders,
     gracePeriodDays,
 }: Props) {
-    useInactivityLock();
     const [showRejectDialog, setShowRejectDialog] = useState(false);
     const [showFlagDialog, setShowFlagDialog] = useState(false);
     const [previewDoc, setPreviewDoc] = useState<{

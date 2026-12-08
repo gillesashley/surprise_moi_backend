@@ -52,7 +52,7 @@ class PayoutService
      */
     public function approve(PayoutRequest $payoutRequest, User $admin): PayoutRequest
     {
-        if (! $admin->isAdmin()) {
+        if (! $admin->hasPermission('payouts.manage')) {
             throw new \InvalidArgumentException('Only admins can approve payout requests.');
         }
 
@@ -66,7 +66,7 @@ class PayoutService
      */
     public function reject(PayoutRequest $payoutRequest, User $admin, string $reason): PayoutRequest
     {
-        if (! $admin->isAdmin()) {
+        if (! $admin->hasPermission('payouts.manage')) {
             throw new \InvalidArgumentException('Only admins can reject payout requests.');
         }
 

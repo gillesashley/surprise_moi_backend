@@ -48,6 +48,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user,
                 'isSuperAdmin' => $user?->isSuperAdmin() ?? false,
+                'permissions' => $user?->permissionKeys() ?? [],
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'flash' => [
@@ -55,7 +56,7 @@ class HandleInertiaRequests extends Middleware
                 'error' => $request->session()->get('error'),
             ],
             'badges' => [
-                'pending_field_agent_applications' => in_array($user?->role, ['admin', 'super_admin'], true)
+                'pending_field_agent_applications' => $user?->hasPermission('field_agent_applications.view')
                     ? FieldAgentApplication::whereIn('status', ['pending', 'under_review'])->count()
                     : 0,
             ],

@@ -26,7 +26,6 @@ class FieldAgentApplicationAdminTest extends TestCase
         parent::setUp();
         Notification::fake();
         $this->admin = User::factory()->create(['role' => 'admin']);
-        $this->session(['user_management.verified_at' => time()]);
     }
 
     public function test_non_admin_cannot_access_index(): void

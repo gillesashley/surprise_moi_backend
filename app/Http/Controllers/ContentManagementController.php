@@ -112,8 +112,8 @@ class ContentManagementController extends Controller
                 'per_page' => $bespokeServices->perPage(),
                 'total' => $bespokeServices->total(),
             ],
-            'canCreate' => Auth::user()->isAdmin(),
-            'canDelete' => Auth::user()->isAdmin(),
+            'canCreate' => Auth::user()->hasPermission('content.manage'),
+            'canDelete' => Auth::user()->hasPermission('content.manage'),
             'activeTab' => $request->get('tab', 'categories'),
             'search' => $search ?? '',
         ]);

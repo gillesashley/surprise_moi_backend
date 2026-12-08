@@ -10,7 +10,6 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
-import { useInactivityLock } from '@/hooks/use-inactivity-lock';
 import AppLayout from '@/layouts/app-layout';
 import { Head, useForm } from '@inertiajs/react';
 import Box from '@mui/material/Box';
@@ -60,7 +59,6 @@ export default function FieldAgentApplicationShow({
 }: {
     application: Application;
 }) {
-    useInactivityLock();
     const [rejectOpen, setRejectOpen] = useState(false);
 
     const approveForm = useForm({});

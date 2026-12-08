@@ -11,7 +11,7 @@ class UpdateCouponRequest extends FormRequest
     {
         $coupon = $this->route('coupon');
 
-        return $this->user()->role === 'admin' ||
+        return $this->user()->hasPermission('coupons.manage') ||
             ($this->user()->role === 'vendor' && $coupon->vendor_id === $this->user()->id);
     }
 

@@ -22,7 +22,6 @@ class SwitchFieldAgentTypeTest extends TestCase
         Config::set('cache.default', 'array');
         $this->withoutMiddleware(ValidateCsrfToken::class);
         $this->admin = User::factory()->create(['role' => 'admin']);
-        $this->session(['user_management.verified_at' => time()]);
     }
 
     public function test_admin_switches_individual_field_agent_to_team(): void

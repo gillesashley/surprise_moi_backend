@@ -8,7 +8,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { useInactivityLock } from '@/hooks/use-inactivity-lock';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
@@ -88,7 +87,6 @@ const formatStatus = (status: string): string => {
 };
 
 export default function PaymentShow({ payment }: Props) {
-    useInactivityLock();
 
     const [verifying, setVerifying] = useState(false);
     const [paystackData, setPaystackData] = useState<any>(null);

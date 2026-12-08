@@ -6,7 +6,7 @@ import { edit } from '@/routes/profile';
 import { index as vendorOnboarding } from '@/routes/settings/vendor-onboarding';
 import { show } from '@/routes/two-factor';
 import { edit as editPassword } from '@/routes/user-password';
-import { type NavItem } from '@/types';
+import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
@@ -40,11 +40,10 @@ const getConditionalNavItems = (): NavItem[] => {
         return [];
     }
 
-    const { auth } = usePage<{ auth: { user: { role: string } } }>().props;
+    const { auth } = usePage<SharedData>().props;
     const conditionalItems: NavItem[] = [];
 
-    // Add Vendor Onboarding for super admins only
-    if (auth?.user?.role === 'super_admin') {
+    if (auth.permissions?.includes('vendor_onboarding_settings.view')) {
         conditionalItems.push({
             title: 'Vendor Onboarding',
             href: vendorOnboarding(),
@@ -91,6 +90,10 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                         }}
                     >
                         {allNavItems.map((item, index) => {
+                            if (item.href === undefined) {
+                                return null;
+                            }
+
                             const isActive = isSameUrl(currentPath, item.href);
                             return (
                                 <Button
