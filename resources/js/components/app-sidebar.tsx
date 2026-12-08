@@ -15,6 +15,8 @@ import { index as usersIndex } from '@/routes/users';
 import { index as vendorApplicationsIndex } from '@/routes/vendor-applications';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 import {
     AlertTriangle,
     BarChart3,
@@ -44,7 +46,7 @@ import {
     Users,
     Wallet,
 } from 'lucide-react';
-import AppLogo from './app-logo';
+import AppLogoIcon from './app-logo-icon';
 
 const getNavItemsForRole = (
     role: string,
@@ -430,25 +432,80 @@ export function AppSidebar() {
 
     return (
         <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader style={{ paddingBottom: 0 }}>
+            <SidebarHeader style={{ paddingBottom: 4 }}>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
+                        <SidebarMenuButton size="lg" asChild data-brand>
                             <Link href={dashboard()} prefetch>
-                                <AppLogo />
+                                <Box
+                                    sx={{
+                                        display: 'flex',
+                                        width: 36,
+                                        height: 36,
+                                        flexShrink: 0,
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        borderRadius: '10px',
+                                        border: '1px solid',
+                                        borderColor: (theme) =>
+                                            theme.palette.mode === 'dark'
+                                                ? 'rgba(180, 77, 201, 0.35)'
+                                                : 'rgba(131, 14, 152, 0.14)',
+                                        bgcolor: (theme) =>
+                                            theme.palette.mode === 'dark'
+                                                ? 'rgba(250, 245, 252, 0.96)'
+                                                : 'rgba(131, 14, 152, 0.06)',
+                                    }}
+                                >
+                                    <AppLogoIcon
+                                        src="/images/logo-purple.svg"
+                                        style={{ width: 22, height: 22 }}
+                                    />
+                                </Box>
+                                <Box
+                                    sx={{
+                                        display: 'grid',
+                                        minWidth: 0,
+                                        flex: 1,
+                                        textAlign: 'left',
+                                        lineHeight: 1.15,
+                                    }}
+                                >
+                                    <Typography
+                                        component="span"
+                                        sx={{
+                                            overflow: 'hidden',
+                                            textOverflow: 'ellipsis',
+                                            whiteSpace: 'nowrap',
+                                            fontSize: '0.95rem',
+                                            fontWeight: 600,
+                                            letterSpacing: '-0.02em',
+                                            color: 'text.primary',
+                                        }}
+                                    >
+                                        SurpriseMoi
+                                    </Typography>
+                                    <Typography
+                                        component="span"
+                                        sx={{
+                                            mt: 0.25,
+                                            overflow: 'hidden',
+                                            textOverflow: 'ellipsis',
+                                            whiteSpace: 'nowrap',
+                                            fontSize: '0.65rem',
+                                            fontWeight: 600,
+                                            letterSpacing: '0.14em',
+                                            textTransform: 'uppercase',
+                                            color: 'text.secondary',
+                                        }}
+                                    >
+                                        Dashboard
+                                    </Typography>
+                                </Box>
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
-                <div
-                    style={{
-                        borderBottom:
-                            '1px solid var(--border, rgba(0,0,0,0.08))',
-                        marginLeft: 12,
-                        marginRight: 12,
-                        marginTop: 4,
-                    }}
-                />
             </SidebarHeader>
 
             <SidebarContent>
@@ -456,7 +513,15 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                <NavUser />
+                <Box
+                    sx={{
+                        borderTop: 1,
+                        borderColor: 'divider',
+                        pt: 1,
+                    }}
+                >
+                    <NavUser />
+                </Box>
             </SidebarFooter>
         </Sidebar>
     );

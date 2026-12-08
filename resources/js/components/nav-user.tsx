@@ -30,7 +30,10 @@ export function NavUser() {
                     <DropdownMenuTrigger asChild>
                         <SidebarMenuButton
                             size="lg"
+                            data-account
                             style={{
+                                height: 'auto',
+                                minHeight: 56,
                                 ...(menuOpen
                                     ? {
                                           backgroundColor:
@@ -40,7 +43,7 @@ export function NavUser() {
                             }}
                             data-test="sidebar-menu-button"
                         >
-                            <UserInfo user={auth.user} />
+                            <UserInfo user={auth.user} showEmail />
                             <ChevronsUpDown
                                 style={{
                                     marginLeft: 'auto',

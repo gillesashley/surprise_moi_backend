@@ -5,7 +5,6 @@ import {
 } from '@/components/ui/collapsible';
 import {
     SidebarGroup,
-    SidebarGroupLabel,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
@@ -89,22 +88,12 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
     return (
         <SidebarGroup
             style={{
-                paddingLeft: 12,
-                paddingRight: 12,
-                paddingTop: 4,
-                paddingBottom: 4,
+                paddingLeft: 10,
+                paddingRight: 10,
+                paddingTop: 8,
+                paddingBottom: 8,
             }}
         >
-            <SidebarGroupLabel
-                style={{
-                    fontSize: '0.6875rem',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em',
-                    color: 'var(--muted-foreground, #94a3b8)',
-                }}
-            >
-                Navigation
-            </SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => {
                     if (item.items && item.items.length > 0) {
@@ -125,6 +114,11 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                             tooltip={{
                                                 children: item.title,
                                             }}
+                                            data-child-active={
+                                                hasActiveChild(item)
+                                                    ? 'true'
+                                                    : undefined
+                                            }
                                         >
                                             {item.icon && (
                                                 <item.icon
@@ -135,16 +129,17 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                             )}
                                             <span>{item.title}</span>
                                             <ChevronRight
-                                                size={14}
+                                                aria-hidden
+                                                data-sidebar="chevron"
+                                                size={15}
                                                 strokeWidth={2}
                                                 style={{
                                                     marginLeft: 'auto',
-                                                    transition:
-                                                        'transform 0.2s ease',
+                                                    flexShrink: 0,
+                                                    opacity: 0.55,
                                                     transform: isOpen
                                                         ? 'rotate(90deg)'
                                                         : 'none',
-                                                    opacity: 0.5,
                                                 }}
                                             />
                                         </SidebarMenuButton>

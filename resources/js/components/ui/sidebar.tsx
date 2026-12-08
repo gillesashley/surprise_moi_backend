@@ -2,7 +2,8 @@ import * as React from "react"
 import { PanelLeftIcon } from "lucide-react"
 
 import Box from "@mui/material/Box"
-import { useTheme } from "@mui/material/styles"
+import GlobalStyles from "@mui/material/GlobalStyles"
+import { alpha } from "@mui/material/styles"
 
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
@@ -155,6 +156,111 @@ function SidebarProvider({
 
   return (
     <SidebarContext.Provider value={contextValue}>
+      <GlobalStyles
+        styles={(theme) => {
+          const primary = theme.palette.primary.main
+          const tint = alpha(primary, theme.palette.mode === "dark" ? 0.2 : 0.1)
+          const hover = alpha(primary, theme.palette.mode === "dark" ? 0.14 : 0.06)
+          const item = {
+            color: theme.palette.text.secondary,
+            backgroundColor: "transparent",
+            appearance: "none",
+            WebkitAppearance: "none",
+            borderRadius: 8,
+            fontWeight: 500,
+            letterSpacing: "-0.011em",
+            transition: "background-color 160ms ease, color 160ms ease",
+            "&:hover": {
+              backgroundColor: hover,
+              color: theme.palette.text.primary,
+            },
+            "&:focus-visible": {
+              outline: "none",
+              boxShadow: `inset 0 0 0 2px ${primary}`,
+            },
+            '&[data-active="true"]': {
+              backgroundColor: tint,
+              color: primary,
+              fontWeight: 600,
+              boxShadow: `inset 3px 0 0 ${primary}`,
+            },
+            '&[data-active="true"]:focus-visible': {
+              boxShadow: `inset 3px 0 0 ${primary}, inset 0 0 0 2px ${primary}`,
+            },
+            '&[data-child-active="true"]:not([data-active="true"])': {
+              color: primary,
+              fontWeight: 600,
+            },
+            "@media (prefers-reduced-motion: reduce)": {
+              transition: "none",
+            },
+          }
+
+          return {
+            '[data-sidebar="content"]': {
+              scrollbarWidth: "thin",
+            },
+            '[data-sidebar="menu-button"]:not([data-brand]):not([data-account])':
+              item,
+            '[data-sidebar="menu-button"][data-account]': {
+              color: theme.palette.text.primary,
+              backgroundColor: "transparent",
+              appearance: "none",
+              WebkitAppearance: "none",
+              height: "auto",
+              minHeight: 56,
+              borderRadius: 10,
+              "&:hover": {
+                backgroundColor: hover,
+                color: theme.palette.text.primary,
+              },
+              "&:focus-visible": {
+                outline: "none",
+                boxShadow: `inset 0 0 0 2px ${primary}`,
+              },
+              '&[data-active="true"]': {
+                backgroundColor: "transparent",
+                boxShadow: "none",
+                color: theme.palette.text.primary,
+                fontWeight: 600,
+              },
+            },
+            '[data-sidebar="menu-sub-button"]': {
+              ...item,
+              '&[data-active="true"]': {
+                backgroundColor: tint,
+                color: primary,
+                fontWeight: 600,
+                boxShadow: "none",
+              },
+              '&[data-active="true"]:focus-visible': {
+                boxShadow: `inset 0 0 0 2px ${primary}`,
+              },
+            },
+            '[data-sidebar="menu-button"][data-brand]': {
+              color: theme.palette.text.primary,
+              backgroundColor: "transparent",
+              boxShadow: "none",
+              "&:hover": {
+                backgroundColor: "transparent",
+                color: theme.palette.text.primary,
+              },
+              '&[data-active="true"]': {
+                backgroundColor: "transparent",
+                boxShadow: "none",
+                color: theme.palette.text.primary,
+                fontWeight: 600,
+              },
+            },
+            '[data-sidebar="chevron"]': {
+              transition: "transform 160ms ease",
+              "@media (prefers-reduced-motion: reduce)": {
+                transition: "none",
+              },
+            },
+          }
+        }}
+      />
       <TooltipProvider delayDuration={0}>
         <Box
           data-slot="sidebar-wrapper"
@@ -344,6 +450,16 @@ function Sidebar({
               height: "100%",
               width: "100%",
               flexDirection: "column",
+              ...(variant === "inset" && {
+                borderRadius: "16px",
+                border: "1px solid",
+                borderColor: "divider",
+                overflow: "hidden",
+                boxShadow: (theme) =>
+                  theme.palette.mode === "dark"
+                    ? "0 10px 30px rgba(0,0,0,0.35)"
+                    : "0 1px 2px rgba(35, 9, 59, 0.04), 0 12px 32px rgba(131, 14, 152, 0.06)",
+              }),
               ...(variant === "floating" && {
                 borderRadius: 2,
                 border: 1,
@@ -795,7 +911,6 @@ function SidebarMenuButton({
 }) {
   const { isMobile, state } = useSidebar()
   const { collapsible } = useSidebarConfig()
-  const theme = useTheme()
   const isIconCollapsed = state === "collapsed" && collapsible === "icon"
 
   const dataProps = {
@@ -812,25 +927,18 @@ function SidebarMenuButton({
     alignItems: "center",
     gap: 1,
     overflow: "hidden",
-    borderRadius: 1,
+    borderRadius: "8px",
     p: 1,
     textAlign: "left",
     fontSize: "0.875rem",
     outline: "none",
-    transition: "width 200ms, height 200ms, padding 200ms",
-    bgcolor: "transparent",
     border: "none",
     cursor: "pointer",
-    color: "inherit",
     textDecoration: "none",
-    "&:hover": {
-      bgcolor: "action.hover",
-    },
+    bgcolor: "transparent",
+    appearance: "none",
     "&:focus-visible": {
-      boxShadow: "0 0 0 2px",
-    },
-    "&:active": {
-      bgcolor: "action.hover",
+      outline: "none",
     },
     "&:disabled, &[aria-disabled=true]": {
       pointerEvents: "none",
@@ -846,10 +954,6 @@ function SidebarMenuButton({
       textOverflow: "ellipsis",
       whiteSpace: "nowrap",
     },
-    ...(isActive && {
-      bgcolor: "action.selected",
-      fontWeight: 500,
-    }),
     // Variant styles
     ...(variant === "outline" && {
       bgcolor: "background.paper",
@@ -861,11 +965,11 @@ function SidebarMenuButton({
     }),
     // Size styles
     ...(size === "default" && {
-      height: 32,
+      height: 36,
       fontSize: "0.875rem",
     }),
     ...(size === "sm" && {
-      height: 28,
+      height: 32,
       fontSize: "0.75rem",
     }),
     ...(size === "lg" && {
@@ -884,9 +988,11 @@ function SidebarMenuButton({
   let button: React.ReactNode
 
   if (asChild && React.isValidElement(children)) {
+    const { style: incomingStyle, ...rest } = props
     button = React.cloneElement(children as React.ReactElement<Record<string, unknown>>, {
       ...dataProps,
       className,
+      ...rest,
       style: {
         display: "flex",
         width: "100%",
@@ -895,28 +1001,24 @@ function SidebarMenuButton({
         overflow: "hidden",
         whiteSpace: "nowrap" as const,
         textOverflow: "ellipsis",
-        borderRadius: 6,
+        borderRadius: 8,
         padding: 8,
         textAlign: "left" as const,
         fontSize: "0.875rem",
         outline: "none",
-        transition: "width 200ms, height 200ms, padding 200ms",
-        backgroundColor: "transparent",
         border: "none",
         cursor: "pointer",
-        color: "inherit",
         textDecoration: "none",
-        ...(isActive && { fontWeight: 500, backgroundColor: theme.palette.action.selected }),
-        ...(size === "default" && { height: 32, fontSize: "0.875rem" }),
-        ...(size === "sm" && { height: 28, fontSize: "0.75rem" }),
+        ...(size === "default" && { height: 36, fontSize: "0.875rem" }),
+        ...(size === "sm" && { height: 32, fontSize: "0.75rem" }),
         ...(size === "lg" && { height: 48, fontSize: "0.875rem" }),
         ...(isIconCollapsed && {
           width: 32,
           height: 32,
           padding: 8,
         }),
+        ...(incomingStyle as React.CSSProperties | undefined),
       },
-      ...props,
     })
   } else {
     button = (
@@ -1130,16 +1232,15 @@ function SidebarMenuSub({ className, ...props }: React.ComponentProps<"ul">) {
       data-sidebar="menu-sub"
       className={className}
       sx={{
-        mx: 1.75,
+        mx: 1.5,
         display: "flex",
         minWidth: 0,
-        transform: "translateX(1px)",
         flexDirection: "column",
-        gap: 0.5,
-        borderLeft: 1,
-        borderColor: "divider",
-        px: 1.25,
-        py: 0.25,
+        gap: 0.25,
+        borderLeft: "2px solid",
+        borderColor: (theme) => alpha(theme.palette.primary.main, 0.22),
+        px: 1,
+        py: 0.5,
         listStyle: "none",
         ...(isIconCollapsed && { display: "none" }),
       }}
@@ -1181,7 +1282,6 @@ function SidebarMenuSubButton({
 }) {
   const { state } = useSidebar()
   const { collapsible } = useSidebarConfig()
-  const theme = useTheme()
   const isIconCollapsed = state === "collapsed" && collapsible === "icon"
 
   const dataProps = {
@@ -1192,26 +1292,18 @@ function SidebarMenuSubButton({
   }
 
   const sxStyles = {
-    color: "text.primary",
     display: "flex",
-    height: 28,
+    height: 32,
     minWidth: 0,
-    transform: "translateX(-1px)",
     alignItems: "center",
     gap: 1,
     overflow: "hidden",
-    borderRadius: 1,
+    borderRadius: "8px",
     px: 1,
     outline: "none",
     textDecoration: "none",
-    "&:hover": {
-      bgcolor: "action.hover",
-    },
     "&:focus-visible": {
-      boxShadow: "0 0 0 2px",
-    },
-    "&:active": {
-      bgcolor: "action.hover",
+      outline: "none",
     },
     "&:disabled, &[aria-disabled=true]": {
       pointerEvents: "none",
@@ -1227,9 +1319,6 @@ function SidebarMenuSubButton({
       textOverflow: "ellipsis",
       whiteSpace: "nowrap",
     },
-    ...(isActive && {
-      bgcolor: "action.selected",
-    }),
     ...(size === "sm" && { fontSize: "0.75rem" }),
     ...(size === "md" && { fontSize: "0.875rem" }),
     ...(isIconCollapsed && { display: "none" }),
@@ -1241,23 +1330,20 @@ function SidebarMenuSubButton({
       className,
       style: {
         display: "flex",
-        height: 28,
+        height: 32,
         minWidth: 0,
-        transform: "translateX(-1px)",
         alignItems: "center",
         gap: 8,
         overflow: "hidden",
         whiteSpace: "nowrap" as const,
         textOverflow: "ellipsis",
-        borderRadius: 6,
+        borderRadius: 8,
         paddingLeft: 8,
         paddingRight: 8,
         outline: "none",
         textDecoration: "none",
-        color: "inherit",
         ...(size === "sm" && { fontSize: "0.75rem" }),
         ...(size === "md" && { fontSize: "0.875rem" }),
-        ...(isActive && { fontWeight: 500, backgroundColor: theme.palette.action.selected }),
         ...(isIconCollapsed && { display: "none" }),
       },
       ...props,
