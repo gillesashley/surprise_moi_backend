@@ -42,8 +42,9 @@ RUN apk add --no-cache nodejs npm \
 # Install Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Install bun
-RUN npm install -g bun@1.3.9
+# Alpine's npm blocks install scripts unless the package is named here.
+# Bun's postinstall downloads the real binary; without it, bun install fails.
+RUN npm install -g --allow-scripts=bun bun@1.3.9
 
 WORKDIR /app
 
@@ -218,7 +219,7 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # Add Node.js and bun for frontend development
 RUN apk add --no-cache nodejs npm \
-    && npm install -g bun@1.3.9
+    && npm install -g --allow-scripts=bun bun@1.3.9
 
 WORKDIR /var/www/html
 
