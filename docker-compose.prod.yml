@@ -30,7 +30,7 @@ services:
     networks:
       - surprisemoi-network
     ports:
-      - "54322:5432"
+      - "127.0.0.1:54322:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-laraveluser} -d ${DB_DATABASE:-surprise_moi_db}"]
       interval: 10s
@@ -56,7 +56,7 @@ services:
     networks:
       - surprisemoi-network
     ports:
-      - "63792:6379"
+      - "127.0.0.1:63792:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-Gilash@123}", "ping"]
       interval: 10s
