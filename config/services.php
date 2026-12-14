@@ -113,6 +113,20 @@ return [
         'app_secret' => env('FACEBOOK_APP_SECRET'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Sign in with Apple
+    |--------------------------------------------------------------------------
+    |
+    | Native iOS identity tokens set aud to the app bundle id. APPLE_CLIENT_ID
+    | overrides that when a build uses a different audience.
+    |
+    */
+
+    'apple' => [
+        'client_id' => env('APPLE_CLIENT_ID', 'com.teczaleel.surprisemoiapp'),
+    ],
+
     'google_maps' => [
         'api_key' => env('GOOGLE_MAPS_API_KEY'),
         'places_api_url' => 'https://maps.googleapis.com/maps/api/place',

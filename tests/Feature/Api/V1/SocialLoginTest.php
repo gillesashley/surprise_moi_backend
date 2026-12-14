@@ -3,8 +3,10 @@
 namespace Tests\Feature\Api\V1;
 
 use App\Models\User;
+use Firebase\JWT\JWT;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use OpenSSLAsymmetricKey;
 use Tests\TestCase;
 
 class SocialLoginTest extends TestCase
@@ -747,5 +749,318 @@ class SocialLoginTest extends TestCase
         $response->assertOk()
             ->assertJsonPath('data.user.role', 'vendor')
             ->assertJsonPath('data.user.is_new_user', true);
+    }
+
+    public function test_social_login_creates_new_user_with_apple(): void
+    {
+        $this->configureApple();
+        $this->fakeAppleJwks();
+
+        $response = $this->postJson(self::ENDPOINT, [
+            'provider' => 'apple',
+            'id_token' => $this->appleIdentityToken(),
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.user.email', 'ada@example.com')
+            ->assertJsonPath('data.user.name', 'ada')
+            ->assertJsonPath('data.user.is_new_user', true);
+        $this->assertNotNull($response->json('data.user.email_verified_at'));
+
+        $this->assertDatabaseHas('social_accounts', [
+            'provider' => 'apple',
+            'provider_id' => 'apple-user-001',
+            'provider_email' => 'ada@example.com',
+        ]);
+    }
+
+    public function test_social_login_names_private_relay_apple_users(): void
+    {
+        $this->configureApple();
+        $this->fakeAppleJwks();
+
+        $response = $this->postJson(self::ENDPOINT, [
+            'provider' => 'apple',
+            'id_token' => $this->appleIdentityToken([
+                'email' => 'abc123@privaterelay.appleid.com',
+            ]),
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('data.user.name', 'Apple User')
+            ->assertJsonPath('data.user.email', 'abc123@privaterelay.appleid.com');
+    }
+
+    public function test_social_login_accepts_apple_audience_array(): void
+    {
+        $this->configureApple();
+        $this->fakeAppleJwks();
+
+        $response = $this->postJson(self::ENDPOINT, [
+            'provider' => 'apple',
+            'id_token' => $this->appleIdentityToken([
+                'aud' => [self::APPLE_CLIENT_ID, 'com.example.other'],
+                'email' => 'array-aud@example.com',
+                'sub' => 'apple-array-aud',
+            ]),
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('data.user.email', 'array-aud@example.com');
+    }
+
+    public function test_social_login_returns_existing_apple_user_when_email_is_omitted(): void
+    {
+        $this->configureApple();
+        $this->fakeAppleJwks();
+
+        $user = User::factory()->create(['email' => 'first-time@example.com']);
+        $user->socialAccounts()->create([
+            'provider' => 'apple',
+            'provider_id' => 'apple-returning-sub',
+            'provider_email' => 'first-time@example.com',
+        ]);
+
+        $response = $this->postJson(self::ENDPOINT, [
+            'provider' => 'apple',
+            'id_token' => $this->appleIdentityToken([
+                'sub' => 'apple-returning-sub',
+                'email' => null,
+                'email_verified' => null,
+            ]),
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('data.user.id', $user->id)
+            ->assertJsonPath('data.user.is_new_user', false);
+
+        $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_social_login_links_apple_to_existing_email_user(): void
+    {
+        $this->configureApple();
+        $this->fakeAppleJwks();
+
+        $user = User::factory()->create(['email' => 'existing@example.com']);
+
+        $response = $this->postJson(self::ENDPOINT, [
+            'provider' => 'apple',
+            'id_token' => $this->appleIdentityToken([
+                'sub' => 'apple-link-sub',
+                'email' => 'existing@example.com',
+            ]),
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('data.user.id', $user->id)
+            ->assertJsonPath('data.user.is_new_user', false);
+
+        $this->assertDatabaseHas('social_accounts', [
+            'user_id' => $user->id,
+            'provider' => 'apple',
+            'provider_id' => 'apple-link-sub',
+        ]);
+    }
+
+    public function test_social_login_rejects_new_apple_user_without_email(): void
+    {
+        $this->configureApple();
+        $this->fakeAppleJwks();
+
+        $response = $this->postJson(self::ENDPOINT, [
+            'provider' => 'apple',
+            'id_token' => $this->appleIdentityToken([
+                'email' => null,
+                'email_verified' => null,
+            ]),
+        ]);
+
+        $response->assertStatus(401)
+            ->assertJsonPath('message', 'Invalid or expired token');
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_social_login_rejects_apple_token_with_unverified_email(): void
+    {
+        $this->configureApple();
+        $this->fakeAppleJwks();
+
+        $response = $this->postJson(self::ENDPOINT, [
+            'provider' => 'apple',
+            'id_token' => $this->appleIdentityToken([
+                'email_verified' => 'false',
+            ]),
+        ]);
+
+        $response->assertStatus(401);
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_social_login_rejects_apple_token_with_wrong_audience(): void
+    {
+        $this->configureApple();
+        $this->fakeAppleJwks();
+
+        $response = $this->postJson(self::ENDPOINT, [
+            'provider' => 'apple',
+            'id_token' => $this->appleIdentityToken([
+                'aud' => 'com.attacker.app',
+            ]),
+        ]);
+
+        $response->assertStatus(401);
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_social_login_rejects_apple_token_with_wrong_issuer(): void
+    {
+        $this->configureApple();
+        $this->fakeAppleJwks();
+
+        $response = $this->postJson(self::ENDPOINT, [
+            'provider' => 'apple',
+            'id_token' => $this->appleIdentityToken([
+                'iss' => 'https://evil.example',
+            ]),
+        ]);
+
+        $response->assertStatus(401);
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_social_login_rejects_expired_apple_token(): void
+    {
+        $this->configureApple();
+        $this->fakeAppleJwks();
+
+        $response = $this->postJson(self::ENDPOINT, [
+            'provider' => 'apple',
+            'id_token' => $this->appleIdentityToken([
+                'iat' => time() - 1200,
+                'exp' => time() - 600,
+            ]),
+        ]);
+
+        $response->assertStatus(401);
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_social_login_rejects_apple_token_signed_by_another_key(): void
+    {
+        $this->configureApple();
+        $this->fakeAppleJwks();
+
+        $other = openssl_pkey_new([
+            'private_key_bits' => 2048,
+            'private_key_type' => OPENSSL_KEYTYPE_RSA,
+        ]);
+        $this->assertInstanceOf(OpenSSLAsymmetricKey::class, $other);
+
+        $response = $this->postJson(self::ENDPOINT, [
+            'provider' => 'apple',
+            'id_token' => $this->appleIdentityToken([], $other),
+        ]);
+
+        $response->assertStatus(401);
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_social_login_rejects_apple_when_client_id_is_not_configured(): void
+    {
+        config()->set('services.apple.client_id', '');
+        $this->fakeAppleJwks();
+
+        $response = $this->postJson(self::ENDPOINT, [
+            'provider' => 'apple',
+            'id_token' => $this->appleIdentityToken(),
+        ]);
+
+        $response->assertStatus(401);
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_social_login_rejects_apple_when_jwks_request_fails(): void
+    {
+        $this->configureApple();
+        Http::fake([
+            'appleid.apple.com/auth/keys' => Http::response('', 500),
+        ]);
+
+        $response = $this->postJson(self::ENDPOINT, [
+            'provider' => 'apple',
+            'id_token' => $this->appleIdentityToken(),
+        ]);
+
+        $response->assertStatus(401);
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    private const APPLE_CLIENT_ID = 'com.teczaleel.surprisemoiapp';
+
+    private ?OpenSSLAsymmetricKey $appleKey = null;
+
+    private function configureApple(): void
+    {
+        config()->set('services.apple.client_id', self::APPLE_CLIENT_ID);
+    }
+
+    private function applePrivateKey(): OpenSSLAsymmetricKey
+    {
+        if ($this->appleKey instanceof OpenSSLAsymmetricKey) {
+            return $this->appleKey;
+        }
+
+        $key = openssl_pkey_new([
+            'private_key_bits' => 2048,
+            'private_key_type' => OPENSSL_KEYTYPE_RSA,
+        ]);
+        $this->assertInstanceOf(OpenSSLAsymmetricKey::class, $key);
+        $this->appleKey = $key;
+
+        return $key;
+    }
+
+    private function fakeAppleJwks(): void
+    {
+        $details = openssl_pkey_get_details($this->applePrivateKey());
+        $this->assertIsArray($details);
+
+        Http::fake([
+            'appleid.apple.com/auth/keys' => Http::response([
+                'keys' => [[
+                    'kty' => 'RSA',
+                    'kid' => 'test-apple-key',
+                    'use' => 'sig',
+                    'alg' => 'RS256',
+                    'n' => JWT::urlsafeB64Encode($details['rsa']['n']),
+                    'e' => JWT::urlsafeB64Encode($details['rsa']['e']),
+                ]],
+            ]),
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $claims
+     */
+    private function appleIdentityToken(array $claims = [], ?OpenSSLAsymmetricKey $key = null): string
+    {
+        $payload = array_merge([
+            'iss' => 'https://appleid.apple.com',
+            'aud' => self::APPLE_CLIENT_ID,
+            'sub' => 'apple-user-001',
+            'email' => 'ada@example.com',
+            'email_verified' => 'true',
+            'iat' => time(),
+            'exp' => time() + 600,
+        ], $claims);
+
+        $payload = array_filter(
+            $payload,
+            fn ($value) => $value !== null,
+        );
+
+        return JWT::encode($payload, $key ?? $this->applePrivateKey(), 'RS256', 'test-apple-key');
     }
 }

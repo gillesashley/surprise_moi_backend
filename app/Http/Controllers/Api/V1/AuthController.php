@@ -19,6 +19,8 @@ use App\Jobs\SendVerificationEmail;
 use App\Models\SocialAccount;
 use App\Models\User;
 use App\Services\KairosAfrikaSmsService;
+use Firebase\JWT\JWK;
+use Firebase\JWT\JWT;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
@@ -262,6 +264,7 @@ class AuthController extends Controller
         $providerData = match ($request->provider) {
             'google' => $this->verifyGoogleToken($request->id_token),
             'facebook' => $this->verifyFacebookToken($request->id_token),
+            'apple' => $this->verifyAppleToken($request->id_token),
             default => null,
         };
 
@@ -287,22 +290,35 @@ class AuthController extends Controller
                 $socialAccount->update(['avatar_url' => $providerData['avatar']]);
             }
         } else {
-            // No social account found — try to match by email
-            $user = User::where('email', $providerData['email'])->first();
+            $email = $providerData['email'] ?? null;
+            $email = is_string($email) && $email !== '' ? $email : null;
+
+            // Apple drops the email claim after the first authorization. A
+            // missing email can only sign in a social account we already stored.
+            $user = $email !== null
+                ? User::where('email', $email)->first()
+                : null;
 
             if ($user) {
-                // Link social account to existing user
                 $user->socialAccounts()->create([
                     'provider' => $request->provider,
                     'provider_id' => $providerData['provider_id'],
-                    'provider_email' => $providerData['email'],
+                    'provider_email' => $email,
                     'avatar_url' => $providerData['avatar'],
                 ]);
+            } elseif ($email === null) {
+                Log::warning('Social login rejected: token has no email for a new account', [
+                    'provider' => $request->provider,
+                ]);
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid or expired token',
+                ], 401);
             } else {
-                // Create new user
                 $user = User::create([
                     'name' => $providerData['name'],
-                    'email' => $providerData['email'],
+                    'email' => $email,
                     'password' => Str::random(32),
                     'avatar' => $providerData['avatar'],
                     'role' => $request->input('role', 'customer'),
@@ -314,7 +330,7 @@ class AuthController extends Controller
                 $user->socialAccounts()->create([
                     'provider' => $request->provider,
                     'provider_id' => $providerData['provider_id'],
-                    'provider_email' => $providerData['email'],
+                    'provider_email' => $email,
                     'avatar_url' => $providerData['avatar'],
                 ]);
 
@@ -529,6 +545,107 @@ class AuthController extends Controller
 
             return null;
         }
+    }
+
+    /**
+     * Verify an Apple identity token against Apple's public keys.
+     *
+     * shortcut: no nonce check, the shipped iOS app does not send one. Require a nonce once the app hashes and sends it.
+     *
+     * @return array{provider_id: string, email: string|null, name: string, avatar: null}|null
+     */
+    private function verifyAppleToken(string $idToken): ?array
+    {
+        $clientId = config('services.apple.client_id');
+        if (! is_string($clientId) || $clientId === '') {
+            Log::error('Apple social login rejected: services.apple.client_id is not configured');
+
+            return null;
+        }
+
+        try {
+            $response = Http::timeout(5)
+                ->withOptions(['allow_redirects' => false])
+                ->get('https://appleid.apple.com/auth/keys');
+
+            if ($response->failed()) {
+                Log::error('Apple JWKS request failed', ['status' => $response->status()]);
+
+                return null;
+            }
+
+            $jwks = $response->json();
+            if (! is_array($jwks) || empty($jwks['keys']) || ! is_array($jwks['keys'])) {
+                Log::error('Apple JWKS response was not a key set');
+
+                return null;
+            }
+
+            $payload = JWT::decode($idToken, JWK::parseKeySet($jwks, 'RS256'));
+
+            if (($payload->iss ?? null) !== 'https://appleid.apple.com') {
+                Log::warning('Apple token issuer mismatch', [
+                    'got' => $payload->iss ?? 'missing',
+                ]);
+
+                return null;
+            }
+
+            $aud = $payload->aud ?? null;
+            $audiences = is_array($aud) ? $aud : [$aud];
+            if (! in_array($clientId, $audiences, true)) {
+                Log::warning('Apple token audience mismatch', [
+                    'expected' => $clientId,
+                    'got' => is_string($aud) ? $aud : 'missing',
+                ]);
+
+                return null;
+            }
+
+            $sub = $payload->sub ?? null;
+            if (! is_string($sub) || $sub === '') {
+                return null;
+            }
+
+            $email = isset($payload->email) && is_string($payload->email) && $payload->email !== ''
+                ? $payload->email
+                : null;
+
+            if ($email !== null) {
+                if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    return null;
+                }
+
+                $verified = $payload->email_verified ?? false;
+                if ($verified !== true && $verified !== 'true') {
+                    Log::warning('Apple token rejected: email_verified is not true');
+
+                    return null;
+                }
+            }
+
+            return [
+                'provider_id' => $sub,
+                'email' => $email,
+                'name' => $this->nameFromAppleEmail($email),
+                'avatar' => null,
+            ];
+        } catch (\Exception $e) {
+            Log::error('Apple token verification failed', ['error' => $e->getMessage()]);
+
+            return null;
+        }
+    }
+
+    private function nameFromAppleEmail(?string $email): string
+    {
+        if ($email === null || str_ends_with(strtolower($email), '@privaterelay.appleid.com')) {
+            return 'Apple User';
+        }
+
+        $local = strstr($email, '@', true);
+
+        return is_string($local) && $local !== '' ? $local : 'Apple User';
     }
 
     /**
