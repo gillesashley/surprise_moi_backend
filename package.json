@@ -37,7 +37,7 @@
         "@types/react-dom": "^19.2.0",
         "@types/react-window": "^1.8.8",
         "@vitejs/plugin-react": "^5.0.0",
-        "concurrently": "^9.0.1",
+        "concurrently": "^9.2.5",
         "globals": "^15.14.0",
         "input-otp": "^1.4.2",
         "laravel-echo": "^1.16.0",
@@ -51,7 +51,7 @@
         "recharts": "^3.7.0",
         "sonner": "^1.7.0",
         "typescript": "^5.7.2",
-        "vite": "^7.0.4"
+        "vite": "^7.3.8"
     },
     "optionalDependencies": {
         "@rollup/rollup-linux-x64-gnu": "4.9.5",
