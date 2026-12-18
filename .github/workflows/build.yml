@@ -2,20 +2,87 @@ name: Build and Push Docker Image
 
 on:
   push:
-    branches: [main]
+  pull_request:
 
 permissions:
   contents: read
-  packages: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
+  scan:
+    name: Scan checkout
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Scan for injected malware
+        run: python3 scripts/scan-malicious.py
+
+      - name: Install pinned scanners
+        run: |
+          set -euo pipefail
+          dir="${RUNNER_TEMP}/scanners"
+          mkdir -p "$dir"
+          cd "$dir"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 -o osv-scanner https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_linux_amd64
+          echo "8ef2f8645e489d8801cfa658c6e7baca2a51e8972170a09e80bedd4ccb768494  osv-scanner" | sha256sum -c -
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 -o zizmor.tar.gz https://github.com/zizmorcore/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz
+          echo "3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43  zizmor.tar.gz" | sha256sum -c -
+          tar -xzf zizmor.tar.gz zizmor
+          chmod +x gitleaks osv-scanner zizmor
+          echo "$dir" >> "$GITHUB_PATH"
+
+      - name: Secret scan
+        run: gitleaks git . --no-banner --redact --platform github -c .gitleaks.toml
+
+      - name: Workflow security
+        run: zizmor --format plain .github
+
+      - name: Dependency advisories
+        run: |
+          set -euo pipefail
+          report="${RUNNER_TEMP}/osv.json"
+          set +e
+          osv-scanner scan source --recursive . --format json --output-file "$report"
+          status=$?
+          set -e
+          if [ "$status" -gt 1 ]; then
+            echo "osv-scanner failed (exit ${status})"
+            exit "$status"
+          fi
+          if [ ! -s "$report" ]; then
+            echo "osv-scanner did not write a report (exit ${status})"
+            exit 1
+          fi
+          python3 scripts/scan-advisories.py "$report"
+
+  build:
+    name: Build and push
+    needs: scan
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Log into ghcr.io
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -23,7 +90,7 @@ jobs:
 
       - name: Extract metadata
         id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
         with:
           images: ghcr.io/gillesashley/surprise_moi_backend
           tags: |
@@ -31,7 +98,7 @@ jobs:
             type=raw,value=main-latest
 
       - name: Build and push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
           file: Dockerfile

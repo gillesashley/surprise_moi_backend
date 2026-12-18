@@ -1,0 +1,37 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Example env lines. Live values were removed from the tip. History still has them, so rotate the real credentials. A new value on these same names in these files is ignored."
+condition = "AND"
+paths = ['''(^|/)\.env\.example$''', '''(^|/)\.env\.docker$''']
+regexes = ['''REVERB_APP_(KEY|SECRET)''', '''KAIROSAFRIKA_API_(KEY|SECRET)''', '''MAIL_PASSWORD''']
+regexTarget = "line"
+
+[[allowlists]]
+description = "Old chat doc quoted the Reverb example. The file is gone."
+condition = "AND"
+paths = ['''docs/07-chat-realtime\.md''']
+regexes = ['''REVERB_APP_(KEY|SECRET)''']
+regexTarget = "line"
+
+[[allowlists]]
+description = "Local tool config. Do not commit a Context7 key here again."
+condition = "AND"
+paths = ['''opencode\.json''']
+regexes = ['''CONTEXT7_API_KEY''']
+regexTarget = "line"
+
+[[allowlists]]
+description = "Deleted UI file. The name SECRET_CODE matched a generic key rule."
+condition = "AND"
+paths = ['''user-management-guard\.tsx''']
+regexes = ['''SECRET_CODE''']
+regexTarget = "line"
+
+[[allowlists]]
+description = "Settings rows use the column name key. These are fee and commission labels."
+condition = "AND"
+paths = ['''add_vendor_tier_settings_to_settings_table\.php''']
+regexes = ['''vendor_tier''']
+regexTarget = "line"
